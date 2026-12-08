@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" class="intro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12100d" />
+    <title>Features — RepDuels</title>
+    <meta name="description" content="Live split-screen duels, on-device form verification, fair matchmaking, stakes, streaks, and a board that updates live." />
+    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
+      <div class="preloader-inner">
+        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
+        <div class="preloader-name">REP<span>DUELS</span></div>
+        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
+        <div class="preloader-track"><span id="preloaderFill"></span></div>
+        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
+      </div>
+      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="RepDuels home">
+          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <span class="brand-name">REP<span>DUELS</span></span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+          <a href="index.html" class="">Home</a>
+          <a href="how-it-works.html" class="">How it works</a>
+          <a href="features.html" class="active" aria-current="page">Features</a>
+          <a href="leaderboard.html" class="">Leaderboard</a>
+          <a href="pricing.html" class="">Pricing</a>
+          <a href="faq.html" class="">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div class="page-hero-copy rise">
+          <div class="section-label">§ 01 / WHAT'S IN THE APP</div>
+          <h1 class="page-title">Built for<br>one thing.</h1>
+          <p class="lede wide">Making you do pushups next to someone else. Everything here serves that, and nothing here needs a manual.</p>
+          <div class="hero-meta"><span>ON-DEVICE FORM CHECK</span><span>LIVE COUNT</span><span>NO WEARABLES</span></div>
+        </div>
+
+        <aside class="page-aside rise" aria-label="Page summary">
+          <div class="page-aside-top"><span>FILE / 02</span><span class="dot" aria-hidden="true"></span></div>
+          <div class="page-aside-index" aria-hidden="true">02</div>
+          <dl class="page-aside-stats">
+            <div><dt>FEATURES</dt><dd>08</dd></div>
+            <div><dt>DATA EXPORT</dt><dd>CSV</dd></div>
+            <div><dt>OFFLINE</dt><dd>YES</dd></div>
+          </dl>
+          <p class="page-aside-note">One screen, two counts, zero excuses. Every feature exists to get you on the floor.</p>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-label rise">§ 02 / EVERY FEATURE</div>
+        <div class="feature-rows rise">
+          <article>
+            <span class="f-num">01</span>
+            <div><h3>Live split view</h3><p>Two counts, one screen. You see their number move while you're on the floor, which is the entire reason this works.</p></div>
+            <span class="micro-label">DUEL SCREEN</span>
+          </article>
+          <article>
+            <span class="f-num">02</span>
+            <div><h3>Form verification</h3><p>Depth, lockout, and hip position are tracked on your device. Bad reps get flagged in the moment instead of inflated into a personal best.</p></div>
+            <span class="micro-label">ON-DEVICE</span>
+          </article>
+          <article>
+            <span class="f-num">03</span>
+            <div><h3>Fair matchmaking</h3><p>You're paired on recent verified performance, not age, weight, or how often you post. Close duels are the only duels worth logging.</p></div>
+            <span class="micro-label">MATCHMAKING</span>
+          </article>
+          <article>
+            <span class="f-num">04</span>
+            <div><h3>Stakes, agreed upfront</h3><p>Set what the loser owes before the countdown. The default is ten extra reps — enough to matter, not enough to ruin your week.</p></div>
+            <span class="micro-label">PRE-DUEL</span>
+          </article>
+          <article>
+            <span class="f-num">05</span>
+            <div><h3>Streaks</h3><p>One duel a day keeps the chain alive. It resets at one when you miss, which is a very effective way to make you come back.</p></div>
+            <span class="micro-label">DAILY</span>
+          </article>
+          <article>
+            <span class="f-num">06</span>
+            <div><h3>One board, everyone on it</h3><p>Weekly and season rankings, filterable by region. It updates the moment a duel ends, not in a batch overnight.</p></div>
+            <span class="micro-label">LEADERBOARD</span>
+          </article>
+          <article>
+            <span class="f-num">07</span>
+            <div><h3>Rep log</h3><p>Every set has a timestamped list of clean and flagged reps, with the exact moment form slipped.</p></div>
+            <span class="micro-label">HISTORY</span>
+          </article>
+          <article>
+            <span class="f-num">08</span>
+            <div><h3>Your data, exported</h3><p>Download your entire duel history as CSV. If you want to run your own spreadsheet, nothing stops you.</p></div>
+            <span class="micro-label">CSV</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section paper-dark">
+      <div class="section-index" aria-hidden="true">03</div>
+      <div class="container split-intro rise">
+        <div>
+          <div class="section-label light">§ 03 / THE DETAIL THAT MATTERS</div>
+          <h2 class="big">It works without<br>an internet connection.</h2>
+        </div>
+        <div class="split-body">
+          <p class="lede">Form tracking runs on the phone. A duel keeps counting in a basement, on a plane, or anywhere else the signal disappears.</p>
+          <p>Results sync when you're back online — with their original timestamps intact, so the board can't tell the difference.</p>
+          <a class="text-link light" href="how-it-works.html">See the rules <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    </main>
+
+    <section class="cta-band">
+      <div class="cta-marquee" aria-hidden="true">
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+      </div>
+      <div class="container cta-inner">
+        <div class="section-label light">THE FLOOR IS STILL THERE</div>
+        <h2>Go use it.</h2>
+        <p>One duel takes about three minutes. You'll remember the score longer than that.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-line btn-lg" href="how-it-works.html">See a duel first</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="RepDuels home">
+            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <span class="brand-name">REP<span>DUELS</span></span>
+          </a>
+          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
+          <div class="socials" aria-label="Social links">
+            <a href="#" aria-label="X">X</a>
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="TikTok">TT</a>
+            <a href="#" aria-label="YouTube">YT</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">The app</span>
+          <a href="how-it-works.html">How a duel works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Info</span>
+          <a href="faq.html">FAQ</a>
+          <a href="app.html">Download</a>
+          <a href="mailto:hello@repduels.app">Contact</a>
+          <a href="admin.html">Admin</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Legal</span>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="#cookies" data-cookie-settings>Cookies</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
+        <span>Built for the last rep.</span>
+      </div>
+    </footer>
+
+    <script src="assets/vendor/lenis.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

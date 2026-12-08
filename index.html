@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en" class="intro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12100d" />
+    <title>Pushups with a witness — RepDuels</title>
+    <meta name="description" content="RepDuels turns pushups into live 1v1 duels. Real rivals, verified reps, and a scoreboard that keeps score." />
+    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
+      <div class="preloader-inner">
+        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
+        <div class="preloader-name">REP<span>DUELS</span></div>
+        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
+        <div class="preloader-track"><span id="preloaderFill"></span></div>
+        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
+      </div>
+      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="RepDuels home">
+          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <span class="brand-name">REP<span>DUELS</span></span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+          <a href="index.html" class="active" aria-current="page">Home</a>
+          <a href="how-it-works.html" class="">How it works</a>
+          <a href="features.html" class="">Features</a>
+          <a href="leaderboard.html" class="">Leaderboard</a>
+          <a href="pricing.html" class="">Pricing</a>
+          <a href="faq.html" class="">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+    <section class="page-hero home-hero">
+      <div class="hero-bg-word" aria-hidden="true">REP</div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><i></i> PUSHUP DUELS / SEASON 01</div>
+          <h1 class="hero-title">
+            <span class="line"><span class="line-in">Counting</span></span>
+            <span class="line"><span class="line-in">alone is how</span></span>
+            <span class="line"><span class="line-in accent">you quit.</span></span>
+          </h1>
+          <p class="lede hero-lede">RepDuels puts a real opponent on the other end of the clock. Same floor, same target, no negotiating with yourself.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="app.html">Enter a duel <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-line btn-lg" href="how-it-works.html">Watch the breakdown</a>
+          </div>
+          <div class="hero-meta">
+            <span>iOS + ANDROID</span><span>FREE TO START</span><span>NO GYM REQUIRED</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-gridlines" aria-hidden="true"></div>
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="orbit orbit-three" aria-hidden="true"></div>
+          <div class="hero-tally" aria-hidden="true">
+            <i></i><i class="acc"></i><i></i><i></i><i class="acc"></i><i></i><i class="acc"></i><i></i>
+          </div>
+          <div class="hero-rings" aria-hidden="true">
+            <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" /><circle class="acc" cx="28" cy="28" r="20" /></svg>
+            <svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="15" /></svg>
+          </div>
+          <div class="hero-frame">
+            <div class="hero-frame-head">
+              <span class="hero-frame-label"><i aria-hidden="true"></i> LIVE MATCH FEED</span>
+              <span class="hero-frame-meta">2,481 ONLINE</span>
+            </div>
+
+          <div class="match-card">
+            <div class="match-top">
+              <span class="match-id">DUEL / 0142</span>
+              <span class="live"><i></i> LIVE</span>
+            </div>
+            <div class="match-title">YOU <em>VS</em> MARCUS K.</div>
+            <div class="match-sub">LONDON · 90 SEC · FIRST TO 50</div>
+            <div class="scoreline">
+              <div class="fighter">
+                <span class="fighter-label">YOU</span>
+                <strong>42</strong>
+                <span class="fighter-note">clean reps</span>
+              </div>
+              <div class="vs-divider" aria-hidden="true">VS</div>
+              <div class="fighter right">
+                <span class="fighter-label">MARCUS K.</span>
+                <strong>38</strong>
+                <span class="fighter-note">clean reps</span>
+              </div>
+            </div>
+            <div class="match-progress">
+              <span style="--p:84%"></span><span style="--p:76%" class="them"></span>
+            </div>
+            <div class="match-log">
+              <span>REP LOG</span>
+              <span class="ticks">✓ ✓ ✓ ✓ ✓ <b>✕</b> ✓ ✓ ✓ ✓ ✓ ✓</span>
+            </div>
+            <div class="match-stamp">VERIFIED</div>
+          </div>
+
+            <div class="hero-stat-strip" aria-label="Live duel statistics">
+              <div data-count="01"><span>REP LEAD</span><strong>+4</strong></div>
+              <div data-count="02"><span>TIME LEFT</span><strong>00:14</strong></div>
+              <div data-count="03"><span>FORM</span><strong>96%</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="container hero-footnote">
+        <span>01 / CHALLENGE</span><span>02 / GET DOWN</span><span>03 / GET THE WIN</span><span>04 / REPEAT TOMORROW</span>
+      </div>
+    </section>
+
+    <section class="section manifesto">
+      <div class="container split-intro">
+        <div class="rise">
+          <div class="section-label">§ 01 / WHY IT EXISTS</div>
+          <h2 class="display-heading">Nobody half-reps<br><span class="stroke">in front of someone else.</span></h2>
+        </div>
+        <div class="split-body rise">
+          <p class="lede">Solo sets are easy to shorten. You stop a little early, tell yourself it counted, and move on. A clock and a rival don't accept that deal.</p>
+          <p>RepDuels is built around one idea: make the set a contest and make the count somebody else's job.</p>
+          <div class="fact-list">
+            <div><span>FORM</span><p>Checked by your camera, not your memory.</p></div>
+            <div><span>COUNT</span><p>Live, simultaneous, and visible to both of you.</p></div>
+            <div><span>STAKES</span><p>You set them before either of you drops.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section paper-dark">
+      <div class="section-index" aria-hidden="true">02</div>
+      <div class="container">
+        <div class="rise">
+          <div class="section-label light">§ 02 / THE LOOP</div>
+          <h2 class="big">A duel takes<br>three minutes.</h2>
+        </div>
+        <div class="steps rise">
+          <div class="step"><span class="step-num">01</span><h3>Pick a rival</h3><p>Challenge someone you know, or get matched by recent rep average. Not by profile photo.</p></div>
+          <div class="step"><span class="step-num">02</span><h3>Set the terms</h3><p>Target reps, clock length, and what the loser owes. Defaults: 50 reps, 90 seconds, 10 extra reps.</p></div>
+          <div class="step"><span class="step-num">03</span><h3>Both hit the floor</h3><p>Two counts, live on screen. Clean reps tick. Sloppy ones get flagged instead of quietly counted.</p></div>
+          <div class="step"><span class="step-num">04</span><h3>The board moves</h3><p>Result, streak, and XP update the second it's over. Rematch button is right there.</p></div>
+        </div>
+        <a class="text-link light" href="how-it-works.html">Full breakdown, including the rules <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-heading-row rise">
+          <div>
+            <div class="section-label">§ 03 / THE KIT</div>
+            <h2 class="big">Enough app to be useful.<br><span class="muted">Not enough to get in the way.</span></h2>
+          </div>
+          <a class="text-link" href="features.html">Every feature <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="feature-preview rise">
+          <div><span>01</span><h3>Form check</h3><p>Depth, lockout, hip sag. Flagged in the moment, not in a report you'll never read.</p></div>
+          <div><span>02</span><h3>Live split view</h3><p>Their number moves while you're on the floor. That's the whole point.</p></div>
+          <div><span>03</span><h3>Fair matchmaking</h3><p>Paired on your last ten verified sets, so the duel is actually close.</p></div>
+          <div><span>04</span><h3>Streaks</h3><p>A chain of days you'll protect. Miss one and it goes back to one.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-numbers">
+      <div class="container numbers-grid">
+        <div class="numbers-copy rise">
+          <div class="section-label">§ 04 / THE NUMBERS</div>
+          <h2 class="big">A duel,<br>in numbers.</h2>
+          <p class="numbers-lede">Two counts, one clock, and a lead that changes hands. The whole story fits in ninety seconds.</p>
+          <div class="numbers-result">
+            <span class="numbers-kicker">FINAL / 01:30</span>
+            <strong>42<span>—</span>38</strong>
+            <em>YOU WIN</em>
+          </div>
+        </div>
+        <div class="chart-panel rise">
+          <div class="chart-head">
+            <div>
+              <span class="chart-eyebrow">REP LEAD / 90 SECONDS</span>
+              <strong>YOU <em>+4</em></strong>
+            </div>
+            <div class="chart-legend"><span class="you">YOU</span><span class="them">MARCUS K.</span></div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 760 230" preserveAspectRatio="none" role="img" aria-label="Rep lead over 90 seconds, You 42 versus Marcus 38">
+            <defs>
+              <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff4d1f" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#ff4d1f" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g class="chart-grid">
+              <line x1="0" y1="40" x2="760" y2="40" /><line x1="0" y1="90" x2="760" y2="90" />
+              <line x1="0" y1="140" x2="760" y2="140" /><line x1="0" y1="190" x2="760" y2="190" />
+              <line x1="152" y1="0" x2="152" y2="220" /><line x1="304" y1="0" x2="304" y2="220" />
+              <line x1="456" y1="0" x2="456" y2="220" /><line x1="608" y1="0" x2="608" y2="220" />
+            </g>
+            <path class="chart-area" d="M0,205 L60,190 120,175 180,161 240,147 300,133 360,120 420,107 480,95 540,83 600,72 660,61 720,51 760,44 L760,220 L0,220 Z" />
+            <polyline class="chart-line them" points="0,205 60,195 120,184 180,173 240,162 300,151 360,141 420,130 480,120 540,110 600,101 660,91 720,82 760,75" />
+            <polyline class="chart-line you" points="0,205 60,190 120,175 180,161 240,147 300,133 360,120 420,107 480,95 540,83 600,72 660,61 720,51 760,44" />
+            <circle class="dot you" cx="760" cy="44" r="4" /><circle class="dot them" cx="760" cy="75" r="4" />
+          </svg>
+          <div class="chart-foot"><span>00:00</span><span>00:30</span><span>01:00</span><span>01:30</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="section-heading-row rise">
+          <div>
+            <div class="section-label">§ 05 / THE BOARD</div>
+            <h2>Names worth chasing.</h2>
+          </div>
+          <a class="text-link" href="leaderboard.html">Full leaderboard <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="board board-preview rise">
+          <div class="board-head"><span>RANK / ATHLETE</span><span>WIN %</span><span>REPS</span></div>
+          <div class="board-row"><span class="rank first">01</span><span class="who"><b>AR</b> Alex Rivera <small>TOKYO</small></span><span>92%</span><span class="num">1,284</span></div>
+          <div class="board-row"><span class="rank second">02</span><span class="who"><b>JD</b> Jordan Lee <small>AUSTIN</small></span><span>88%</span><span class="num">1,196</span></div>
+          <div class="board-row"><span class="rank third">03</span><span class="who"><b>MK</b> Marcus Kane <small>LONDON</small></span><span>85%</span><span class="num">1,140</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tight">
+      <div class="container">
+        <div class="section-heading-row rise">
+          <div>
+            <div class="section-label">§ 06 / PRICING</div>
+            <h2>Free gets you in.<br><span class="muted">Pro and Duel Pass take the brakes off.</span></h2>
+          </div>
+          <a class="text-link" href="pricing.html">See all 5 plans <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="price-teaser rise">
+          <div class="price-teaser-item"><span class="tag">FREE</span><strong>₹0<small>/mo</small></strong><p>3 live duels a day. Standard matchmaking &amp; public India + global boards.</p></div>
+          <div class="price-teaser-item marked"><span class="tag">PRO</span><strong>₹149–₹199<small>/mo</small></strong><p>Unlimited duels, AI form check, private rooms. Or ₹999–₹1,299/yr (~45% off).</p></div>
+          <div class="price-teaser-item"><span class="tag">DUEL PASS</span><strong>₹2,499<small>/once</small></strong><p>Lifetime Pro access &amp; Founding Dueller badge. Weekly Starter from ₹49/wk.</p></div>
+        </div>
+      </div>
+    </section>
+
+    </main>
+
+    <section class="cta-band">
+      <div class="cta-marquee" aria-hidden="true">
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+      </div>
+      <div class="container cta-inner">
+        <div class="section-label light">THE FLOOR IS STILL THERE</div>
+        <h2>Go use it.</h2>
+        <p>One duel takes about three minutes. You'll remember the score longer than that.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-line btn-lg" href="how-it-works.html">See a duel first</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="RepDuels home">
+            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <span class="brand-name">REP<span>DUELS</span></span>
+          </a>
+          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
+          <div class="socials" aria-label="Social links">
+            <a href="#" aria-label="X">X</a>
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="TikTok">TT</a>
+            <a href="#" aria-label="YouTube">YT</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">The app</span>
+          <a href="how-it-works.html">How a duel works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Info</span>
+          <a href="faq.html">FAQ</a>
+          <a href="app.html">Download</a>
+          <a href="mailto:hello@repduels.app">Contact</a>
+          <a href="admin.html">Admin</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Legal</span>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="#cookies" data-cookie-settings>Cookies</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
+        <span>Built for the last rep.</span>
+      </div>
+    </footer>
+
+    <script src="assets/vendor/lenis.min.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="firebase-client.js"></script>
+  </body>
+</html>

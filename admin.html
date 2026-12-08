@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" class="intro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12100d" />
+    <title>Admin Console — RepDuels</title>
+    <meta name="description" content="RepDuels Firebase Realtime Database and Auth operations console." />
+    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="admin-page">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
+      <div class="preloader-inner">
+        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
+        <div class="preloader-name">REP<span>DUELS</span></div>
+        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
+        <div class="preloader-track"><span id="preloaderFill"></span></div>
+        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
+      </div>
+      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
+    </div>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="RepDuels home">
+          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <span class="brand-name">REP<span>DUELS</span></span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="how-it-works.html">How it works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="faq.html">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="admin-shell">
+      <div class="container">
+        <div class="admin-bar">
+          <div class="admin-bar-inner">
+            <div>
+              <h1>Operations Console</h1>
+              <p class="admin-topbar-sub">Manage waitlist invites, season standings, INR pricing, and live RTDB config.</p>
+            </div>
+            <div class="admin-actions">
+              <span class="admin-status admin-badge" id="adminConnBadge" data-state="connecting" role="status">Connecting…</span>
+              <span class="admin-user" id="adminUserEmail" hidden></span>
+              <button class="btn btn-line admin-btn-sm" id="adminSignOutBtn" type="button" hidden>Sign out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-auth-wrap" id="adminAuthGate">
+          <section class="admin-auth-card" aria-labelledby="adminAuthHeading">
+            <div class="admin-auth-head">
+              <span class="admin-badge" data-state="offline">FIREBASE AUTH</span>
+              <h2 id="adminAuthHeading">Sign in to RepDuels Admin</h2>
+              <p>Authenticate with your Firebase operator account to read and write Realtime Database records.</p>
+            </div>
+            <form class="admin-auth-form" id="adminLoginForm" novalidate>
+              <div class="admin-field">
+                <label for="adminEmail">Operator email</label>
+                <input class="admin-input" id="adminEmail" name="email" type="email" autocomplete="email" placeholder="operator@repduels.app" required />
+              </div>
+              <div class="admin-field">
+                <label for="adminPassword">Password</label>
+                <input class="admin-input" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+              </div>
+              <p class="admin-alert is-error" id="adminLoginError" role="alert" hidden></p>
+              <div class="admin-actions">
+                <button class="btn btn-primary" id="adminLoginBtn" type="submit">Sign in</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section class="admin-console" id="adminConsole" hidden aria-label="Admin workspace">
+          <div class="admin-kpis">
+            <article class="admin-kpi">
+              <span class="admin-kpi-label">Waitlist signups</span>
+              <strong class="admin-kpi-value" id="kpiWaitlist">—</strong>
+            </article>
+            <article class="admin-kpi">
+              <span class="admin-kpi-label">Ranked athletes</span>
+              <strong class="admin-kpi-value" id="kpiAthletes">—</strong>
+            </article>
+            <article class="admin-kpi">
+              <span class="admin-kpi-label">Reps logged</span>
+              <strong class="admin-kpi-value" id="kpiReps">—</strong>
+            </article>
+            <article class="admin-kpi">
+              <span class="admin-kpi-label">Database status</span>
+              <strong class="admin-kpi-value" id="kpiDbStatus">Connecting</strong>
+            </article>
+          </div>
+
+          <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+            <button class="admin-tab active" type="button" role="tab" aria-selected="true" aria-controls="tabWaitlist" data-admin-tab="waitlist">Waitlist</button>
+            <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="tabLeaderboard" data-admin-tab="leaderboard">Leaderboard</button>
+            <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="tabPricing" data-admin-tab="pricing">Pricing (INR)</button>
+            <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="tabSite" data-admin-tab="site">Site &amp; Seed</button>
+          </div>
+
+          <div class="admin-panel" id="tabWaitlist" role="tabpanel">
+            <div class="admin-toolbar">
+              <div class="admin-toolbar-filters">
+                <label class="sr-only" for="waitlistSearch">Search waitlist</label>
+                <input class="admin-input" id="waitlistSearch" type="search" placeholder="Search email or source…" />
+                <label class="sr-only" for="waitlistStatusFilter">Filter by status</label>
+                <select class="admin-select" id="waitlistStatusFilter">
+                  <option value="all">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="invited">Invited</option>
+                  <option value="active">Active</option>
+                </select>
+              </div>
+              <button class="btn btn-line admin-btn-sm" id="waitlistExportBtn" type="button">Export CSV</button>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="admin-col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="waitlistTableBody">
+                  <tr><td colspan="5" class="admin-empty">Loading waitlist entries…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-panel" id="tabLeaderboard" role="tabpanel" hidden>
+            <div class="admin-toolbar">
+              <div class="admin-period-group" role="group" aria-label="Leaderboard period">
+                <button class="admin-period-btn active" type="button" data-period="week">This week</button>
+                <button class="admin-period-btn" type="button" data-period="all">All time</button>
+              </div>
+            </div>
+
+            <form class="admin-card admin-lb-form" id="lbForm">
+              <input type="hidden" id="lbEditId" value="" />
+              <div class="admin-form-grid">
+                <div class="admin-field">
+                  <label for="lbInitials">Initials</label>
+                  <input id="lbInitials" type="text" maxlength="3" placeholder="AR" required />
+                </div>
+                <div class="admin-field">
+                  <label for="lbName">Athlete name</label>
+                  <input id="lbName" type="text" placeholder="Alex Rivera" required />
+                </div>
+                <div class="admin-field">
+                  <label for="lbCity">City</label>
+                  <input id="lbCity" type="text" placeholder="BENGALURU" required />
+                </div>
+                <div class="admin-field">
+                  <label for="lbWinPct">Win %</label>
+                  <input id="lbWinPct" type="number" min="0" max="100" placeholder="92" required />
+                </div>
+                <div class="admin-field">
+                  <label for="lbStreak">Streak</label>
+                  <input id="lbStreak" type="number" min="0" placeholder="14" required />
+                </div>
+                <div class="admin-field">
+                  <label for="lbReps">Verified reps</label>
+                  <input id="lbReps" type="number" min="0" placeholder="1284" required />
+                </div>
+              </div>
+              <div class="admin-form-actions">
+                <button class="btn btn-primary admin-btn-sm" id="lbSubmitBtn" type="submit">Add athlete</button>
+                <button class="btn btn-line admin-btn-sm" id="lbCancelBtn" type="button" hidden>Cancel edit</button>
+              </div>
+            </form>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Athlete</th>
+                    <th>City</th>
+                    <th>Win %</th>
+                    <th>Streak</th>
+                    <th>Reps</th>
+                    <th class="admin-col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="lbTableBody">
+                  <tr><td colspan="7" class="admin-empty">Loading leaderboard entries…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-panel" id="tabPricing" role="tabpanel" hidden>
+            <div class="admin-pricing-grid" id="pricingEditorGrid">
+              <p class="admin-empty">Loading INR pricing tiers…</p>
+            </div>
+          </div>
+
+          <div class="admin-panel" id="tabSite" role="tabpanel" hidden>
+            <div class="admin-site-grid">
+              <form class="admin-card" id="siteStatsForm">
+                <h3>Live site stats &amp; ticker</h3>
+                <div class="admin-form-grid two">
+                  <div class="admin-field">
+                    <label for="siteSeason">Season</label>
+                    <input id="siteSeason" type="text" placeholder="01" />
+                  </div>
+                  <div class="admin-field">
+                    <label for="siteBetaWave">Beta wave</label>
+                    <input id="siteBetaWave" type="text" placeholder="WAVE 03" />
+                  </div>
+                  <div class="admin-field">
+                    <label for="siteAthletesCount">Athletes count</label>
+                    <input id="siteAthletesCount" type="text" placeholder="12,483" />
+                  </div>
+                  <div class="admin-field">
+                    <label for="siteRepsLogged">Reps logged</label>
+                    <input id="siteRepsLogged" type="text" placeholder="48,920" />
+                  </div>
+                </div>
+                <div class="admin-field">
+                  <label for="siteTickerText">Top ticker copy</label>
+                  <input id="siteTickerText" type="text" placeholder="SEASON 01 ✦ 48,920 REPS LOGGED ✦ NO HALF REPS" />
+                </div>
+                <div class="admin-form-actions">
+                  <button class="btn btn-primary admin-btn-sm" id="siteStatsSaveBtn" type="submit">Save site stats</button>
+                  <span class="admin-note" id="siteStatsNote" role="status"></span>
+                </div>
+              </form>
+
+              <div class="admin-card">
+                <h3>Seed &amp; Database Rules</h3>
+                <p class="admin-card-copy">Populate Realtime Database with default leaderboard, 5 INR pricing tiers, and site stats if empty.</p>
+                <div class="admin-form-actions">
+                  <button class="btn btn-primary admin-btn-sm" id="seedDataBtn" type="button">Seed Default Data to RTDB</button>
+                  <span class="admin-note" id="seedStatusNote" role="status"></span>
+                </div>
+                <div class="admin-rules-head">
+                  <span>Recommended RTDB Security Rules</span>
+                  <button class="btn btn-line admin-btn-sm" id="copyRulesBtn" type="button">Copy rules</button>
+                </div>
+                <pre class="admin-code" id="rtdbRulesCode"><code>{
+  "rules": {
+    "waitlist": {
+      ".read": "auth != null",
+      ".write": "true"
+    },
+    "leaderboard": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "pricing": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "stats": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="RepDuels home">
+            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <span class="brand-name">REP<span>DUELS</span></span>
+          </a>
+          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">The app</span>
+          <a href="how-it-works.html">How a duel works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Info</span>
+          <a href="faq.html">FAQ</a>
+          <a href="app.html">Download</a>
+          <a href="admin.html">Admin</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Legal</span>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="#cookies" data-cookie-settings>Cookies</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
+        <span>Built for the last rep.</span>
+      </div>
+    </footer>
+
+    <script src="assets/vendor/lenis.min.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="admin.js"></script>
+  </body>
+</html>

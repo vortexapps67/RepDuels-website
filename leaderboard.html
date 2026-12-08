@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" class="intro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12100d" />
+    <title>Leaderboard — RepDuels</title>
+    <meta name="description" content="Season 01 RepDuels leaderboard. Weekly and all-time standings, updated as duels finish." />
+    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
+      <div class="preloader-inner">
+        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
+        <div class="preloader-name">REP<span>DUELS</span></div>
+        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
+        <div class="preloader-track"><span id="preloaderFill"></span></div>
+        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
+      </div>
+      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="RepDuels home">
+          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <span class="brand-name">REP<span>DUELS</span></span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+          <a href="index.html" class="">Home</a>
+          <a href="how-it-works.html" class="">How it works</a>
+          <a href="features.html" class="">Features</a>
+          <a href="leaderboard.html" class="active" aria-current="page">Leaderboard</a>
+          <a href="pricing.html" class="">Pricing</a>
+          <a href="faq.html" class="">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <div class="page-hero-copy rise">
+          <div class="section-label">§ 01 / THE BOARD</div>
+          <h1 class="page-title">See you<br>up there.</h1>
+          <p class="lede wide">Season 01 standings. Every row is verified reps from finished duels, updated as they come in.</p>
+          <div class="hero-meta"><span>VERIFIED REPS</span><span>WIN %</span><span>STREAK</span></div>
+        </div>
+
+        <aside class="page-aside rise" aria-label="Page summary">
+          <div class="page-aside-top"><span>FILE / 03</span><span class="dot" aria-hidden="true"></span></div>
+          <div class="page-aside-index" aria-hidden="true">03</div>
+          <dl class="page-aside-stats">
+            <div><dt>ATHLETES</dt><dd>12,483</dd></div>
+            <div><dt>NEXT RESET</dt><dd>MON 00:00</dd></div>
+            <div><dt>SEASON</dt><dd>01</dd></div>
+          </dl>
+          <p class="page-aside-note">Verified reps decide your position. Win rate breaks ties. Flagged reps never count.</p>
+        </aside>
+
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="rise">
+          <div class="board-toolbar">
+            <div class="tabs" role="tablist" aria-label="Leaderboard period">
+              <button class="tab active" role="tab" aria-selected="true" data-tab="week">This week</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="all">All time</button>
+            </div>
+            <span class="toolbar-note">8 of 12,483 ranked athletes shown</span>
+          </div>
+          <div class="board board-full">
+            <div class="board-head"><span># / ATHLETE</span><span>WIN %</span><span>STREAK</span><span>REPS</span></div>
+          <div class="board-row" data-period="week"><span class="rank first">01</span><span class="who"><b>AR</b>Alex Rivera <small>TOKYO</small></span><span class="mono">92%</span><span class="mono">14</span><span class="num">1,284</span></div>
+          <div class="board-row" data-period="week"><span class="rank second">02</span><span class="who"><b>JD</b>Jordan Lee <small>AUSTIN</small></span><span class="mono">88%</span><span class="mono">9</span><span class="num">1,196</span></div>
+          <div class="board-row" data-period="week"><span class="rank third">03</span><span class="who"><b>MK</b>Marcus Kane <small>LONDON</small></span><span class="mono">85%</span><span class="mono">21</span><span class="num">1,140</span></div>
+          <div class="board-row" data-period="week"><span class="rank ">04</span><span class="who"><b>NP</b>Nina Park <small>SEOUL</small></span><span class="mono">82%</span><span class="mono">6</span><span class="num">1,088</span></div>
+          <div class="board-row" data-period="week"><span class="rank ">05</span><span class="who"><b>SO</b>Sam Okafor <small>LAGOS</small></span><span class="mono">79%</span><span class="mono">11</span><span class="num">1,042</span></div>
+          <div class="board-row" data-period="week"><span class="rank ">06</span><span class="who"><b>LT</b>Lena Torres <small>MADRID</small></span><span class="mono">77%</span><span class="mono">4</span><span class="num">998</span></div>
+          <div class="board-row" data-period="week"><span class="rank ">07</span><span class="who"><b>DH</b>Dev Hart <small>TORONTO</small></span><span class="mono">74%</span><span class="mono">8</span><span class="num">954</span></div>
+          <div class="board-row" data-period="week"><span class="rank ">08</span><span class="who"><b>YW</b>Yuki Watanabe <small>OSAKA</small></span><span class="mono">71%</span><span class="mono">3</span><span class="num">911</span></div>
+          <div class="board-row" data-period="all"><span class="rank first">01</span><span class="who"><b>MK</b>Marcus Kane <small>LONDON</small></span><span class="mono">94%</span><span class="mono">21</span><span class="num">48,920</span></div>
+          <div class="board-row" data-period="all"><span class="rank second">02</span><span class="who"><b>AR</b>Alex Rivera <small>TOKYO</small></span><span class="mono">91%</span><span class="mono">14</span><span class="num">46,315</span></div>
+          <div class="board-row" data-period="all"><span class="rank third">03</span><span class="who"><b>NP</b>Nina Park <small>SEOUL</small></span><span class="mono">89%</span><span class="mono">6</span><span class="num">44,870</span></div>
+          <div class="board-row" data-period="all"><span class="rank ">04</span><span class="who"><b>JD</b>Jordan Lee <small>AUSTIN</small></span><span class="mono">86%</span><span class="mono">9</span><span class="num">42,560</span></div>
+          <div class="board-row" data-period="all"><span class="rank ">05</span><span class="who"><b>SO</b>Sam Okafor <small>LAGOS</small></span><span class="mono">83%</span><span class="mono">11</span><span class="num">40,105</span></div>
+          <div class="board-row" data-period="all"><span class="rank ">06</span><span class="who"><b>LT</b>Lena Torres <small>MADRID</small></span><span class="mono">80%</span><span class="mono">4</span><span class="num">37,440</span></div>
+          <div class="board-row" data-period="all"><span class="rank ">07</span><span class="who"><b>DH</b>Dev Hart <small>TORONTO</small></span><span class="mono">78%</span><span class="mono">8</span><span class="num">35,802</span></div>
+          <div class="board-row" data-period="all"><span class="rank ">08</span><span class="who"><b>YW</b>Yuki Watanabe <small>OSAKA</small></span><span class="mono">75%</span><span class="mono">3</span><span class="num">33,190</span></div>
+          </div>
+        </div>
+        <p class="board-note rise">Board resets Monday 00:00 UTC. Season board closes at the end of Season 01 — your reps carry over, your rank doesn't.</p>
+      </div>
+    </section>
+
+    <section class="section paper-dark">
+      <div class="section-index" aria-hidden="true">02</div>
+      <div class="container split-intro rise">
+        <div>
+          <div class="section-label light">§ 02 / HOW RANK WORKS</div>
+          <h2 class="big">Reps,<br>not vibes.</h2>
+        </div>
+        <div class="split-body">
+          <p class="lede">Verified reps decide your position. Win rate breaks ties. Difficulty of opponents breaks ties after that.</p>
+          <div class="fact-list">
+            <div><span>WEEKLY</span><p>Fresh board every Monday, midnight UTC.</p></div>
+            <div><span>SEASON</span><p>Runs for twelve weeks, then resets with a new badge.</p></div>
+            <div><span>FAIR PLAY</span><p>Flagged reps don't count toward rank. Ever.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </main>
+
+    <section class="cta-band">
+      <div class="cta-marquee" aria-hidden="true">
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+      </div>
+      <div class="container cta-inner">
+        <div class="section-label light">THE FLOOR IS STILL THERE</div>
+        <h2>Go use it.</h2>
+        <p>One duel takes about three minutes. You'll remember the score longer than that.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-line btn-lg" href="how-it-works.html">See a duel first</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="RepDuels home">
+            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <span class="brand-name">REP<span>DUELS</span></span>
+          </a>
+          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
+          <div class="socials" aria-label="Social links">
+            <a href="#" aria-label="X">X</a>
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="TikTok">TT</a>
+            <a href="#" aria-label="YouTube">YT</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">The app</span>
+          <a href="how-it-works.html">How a duel works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Info</span>
+          <a href="faq.html">FAQ</a>
+          <a href="app.html">Download</a>
+          <a href="mailto:hello@repduels.app">Contact</a>
+          <a href="admin.html">Admin</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Legal</span>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="#cookies" data-cookie-settings>Cookies</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
+        <span>Built for the last rep.</span>
+      </div>
+    </footer>
+
+    <script src="assets/vendor/lenis.min.js"></script>
+    <script src="script.js"></script>
+    <script type="module" src="firebase-client.js"></script>
+  </body>
+</html>

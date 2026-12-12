@@ -49,7 +49,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "nvidia/nemotron-3-ultra",
+        model: "meta/llama-3.1-8b-instruct",
         messages,
         temperature: 0.4,
         max_tokens: 180,

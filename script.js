@@ -20,16 +20,115 @@
     });
   }
 
+  /* Ambient cursor glow */
+  if (window.matchMedia("(pointer: fine)").matches && !reduced) {
+    window.addEventListener("pointermove", (event) => {
+      document.body.style.setProperty("--mx", event.clientX + "px");
+      document.body.style.setProperty("--my", event.clientY + "px");
+    }, { passive: true });
+  }
+
+  /* Pinned duel sequence */
+  const header = $(".site-header");
+  const duelSection = $(".duel-scroll");
+  const duelSteps = $$(".duel-step");
+  const duelCopy = $(".duel-copy");
+  const duelButtons = $$("[data-duel-jump]");
+  const duelLiveYou = $(".duel-live-you");
+  const duelLiveThem = $(".duel-live-them");
+  const duelTime = $(".duel-time");
+  const duelForm = $(".duel-form");
+  const arenaReps = $(".arena-reps");
+  const consoleStatus = $(".console-status");
+  const duelSticky = $(".duel-sticky");
+  const heroSection = $(".home-hero");
+  const heroVisual = $(".hero-visual");
+  const parallaxItems = $$("[data-parallax]");
+  let lastDuelStep = -1;
+
+  /* Scroll-linked artwork */
+  function updateParallax() {
+    if (reduced || !parallaxItems.length) return;
+    const half = window.innerHeight / 2;
+    parallaxItems.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      const speed = parseFloat(el.dataset.parallax || "-0.04");
+      const offset = (rect.top + rect.height / 2 - half) * speed;
+      el.style.setProperty("--py", offset.toFixed(1) + "px");
+    });
+  }
+
+  function updateTrace(current) {
+    if (reduced || !heroSection || !heroVisual) return;
+    const distance = Math.max(1, heroSection.offsetHeight);
+    const p = Math.min(1, Math.max(0, (current + window.innerHeight * 0.55) / distance));
+    heroVisual.style.setProperty("--trace", p.toFixed(3));
+  }
+
+  function sequenceEnabled() {
+    return !reduced && duelSection && window.innerWidth > 980;
+  }
+
+  function updateSequence(current) {
+    if (!sequenceEnabled()) return;
+    const top = duelSection.offsetTop;
+    const distance = Math.max(1, duelSection.offsetHeight - window.innerHeight);
+    const p = Math.min(1, Math.max(0, (current - top) / distance));
+    duelSticky.style.setProperty("--duel-progress", p.toFixed(4));
+
+    const step = Math.min(3, Math.floor(p * 4));
+    if (step !== lastDuelStep) {
+      lastDuelStep = step;
+      duelSteps.forEach((el, i) => el.classList.toggle("active", i === step));
+      duelButtons.forEach((el, i) => el.classList.toggle("active", i === step));
+      if (duelCopy) duelCopy.dataset.step = String(step + 1).padStart(2, "0");
+      if (consoleStatus) {
+        consoleStatus.textContent = ["CONNECTING", "LOCKED IN", "COUNTING", "VERIFIED"][step];
+      }
+    }
+
+    const you = Math.round(p * 42);
+    const them = Math.round(p * 38);
+    if (duelLiveYou) duelLiveYou.textContent = String(you).padStart(2, "0");
+    if (duelLiveThem) duelLiveThem.textContent = String(them).padStart(2, "0");
+    if (arenaReps) arenaReps.textContent = String(you);
+    if (duelTime) {
+      const left = Math.max(0, Math.round(90 - p * 90));
+      duelTime.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+    }
+    if (duelForm) duelForm.textContent = Math.round(100 - p * 4) + "%";
+    if (duelSticky) {
+      duelSticky.style.setProperty("--you-bar", (you / 50).toFixed(3));
+      duelSticky.style.setProperty("--them-bar", (them / 50).toFixed(3));
+    }
+  }
+
+  duelButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!sequenceEnabled()) return;
+      const index = Number(button.dataset.duelJump);
+      const top = duelSection.offsetTop;
+      const distance = Math.max(1, duelSection.offsetHeight - window.innerHeight);
+      const target = top + distance * (index === 3 ? 1 : index / 4 + 0.02);
+      if (lenis) lenis.scrollTo(target, { duration: 0.9 });
+      else window.scrollTo({ top: target, behavior: "smooth" });
+    });
+  });
+
   /* Scroll progress + parallax offset */
   const progress = document.createElement("div");
   progress.className = "scroll-progress";
   document.body.appendChild(progress);
 
   function updateProgress() {
-    const current = lenis ? lenis.scroll : window.scrollY;
-    const max = lenis ? lenis.limit : document.documentElement.scrollHeight - window.innerHeight;
+    const current = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
     progress.style.width = (max > 0 ? (current / max) * 100 : 0) + "%";
     document.documentElement.style.setProperty("--scroll", String(current));
+    if (header) header.classList.toggle("scrolled", current > 18);
+    updateSequence(current);
+    updateTrace(current);
+    updateParallax();
   }
 
   if (lenis) {
@@ -300,3 +399,30 @@
   const yearEl = $("#year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 })();
+
+  /* Mobile Navigation Dock */
+  (function initMobileDock() {
+    if (document.getElementById("mobileDock")) return;
+    const path = window.location.pathname.split("/").pop() || "index.html";
+    const items = [
+      { href: "index.html", label: "Home" },
+      { href: "features.html", label: "Features" },
+      { href: "leaderboard.html", label: "Board" },
+      { href: "pricing.html", label: "Pricing" },
+      { href: "app.html", label: "App", accent: true },
+    ];
+    const dock = document.createElement("nav");
+    dock.id = "mobileDock";
+    dock.className = "mobile-dock";
+    dock.setAttribute("aria-label", "Mobile quick navigation");
+    dock.innerHTML = items
+      .map((item) => {
+        const isActive = path === item.href || (path === "" && item.href === "index.html");
+        const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""]
+          .filter(Boolean)
+          .join(" ");
+        return `<a class="${cls}" href="${item.href}"><span>${item.label}</span></a>`;
+      })
+      .join("");
+    document.body.appendChild(dock);
+  })();

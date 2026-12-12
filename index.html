@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#f3efe6" />
     <title>Pushups with a witness — RepDuels</title>
     <meta name="description" content="RepDuels turns pushups into live 1v1 duels. Real rivals, verified reps, and a scoreboard that keeps score." />
-    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=4" />
   </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
@@ -34,7 +34,7 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="index.html" aria-label="RepDuels home">
-          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <img src="assets/mark-dark.png" alt="" class="brand-mark" />
           <span class="brand-name">REP<span>DUELS</span></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Main navigation">
@@ -56,14 +56,14 @@
 
     <main id="main">
     <section class="page-hero home-hero">
-      <div class="hero-bg-word" aria-hidden="true">REP</div>
+      <div class="hero-bg-word" data-parallax="-0.06" aria-hidden="true">REP</div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="eyebrow"><i></i> PUSHUP DUELS / SEASON 01</div>
           <h1 class="hero-title">
-            <span class="line"><span class="line-in">Counting</span></span>
-            <span class="line"><span class="line-in">alone is how</span></span>
-            <span class="line"><span class="line-in accent">you quit.</span></span>
+            <span class="line"><span class="line-in">One floor.</span></span>
+            <span class="line"><span class="line-in">Two rivals.</span></span>
+            <span class="line"><span class="line-in accent">No hiding.</span></span>
           </h1>
           <p class="lede hero-lede">RepDuels puts a real opponent on the other end of the clock. Same floor, same target, no negotiating with yourself.</p>
           <div class="hero-actions">
@@ -75,7 +75,14 @@
           </div>
         </div>
         <div class="hero-visual">
-          <div class="hero-gridlines" aria-hidden="true"></div>
+          <div class="hero-gridlines" data-parallax="-0.035" aria-hidden="true"></div>
+          <svg class="hero-trace" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true">
+            <path class="trace-line trace-ghost" pathLength="100" d="M20,470 C110,440 150,350 245,325 S385,255 430,165 S545,105 585,35" />
+            <path class="trace-line trace-main" pathLength="100" d="M20,470 C110,440 150,350 245,325 S385,255 430,165 S545,105 585,35" />
+            <circle class="trace-node n1" cx="245" cy="325" r="4" />
+            <circle class="trace-node n2" cx="430" cy="165" r="4" />
+            <circle class="trace-node n3" cx="585" cy="35" r="4" />
+          </svg>
           <div class="orbit orbit-one" aria-hidden="true"></div>
           <div class="orbit orbit-two" aria-hidden="true"></div>
           <div class="orbit orbit-three" aria-hidden="true"></div>
@@ -133,6 +140,80 @@
       <div class="container hero-footnote">
         <span>01 / CHALLENGE</span><span>02 / GET DOWN</span><span>03 / GET THE WIN</span><span>04 / REPEAT TOMORROW</span>
       </div>
+      <a class="scroll-cue" href="#duel-sequence"><span>SCROLL TO ENTER THE DUEL</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <section class="duel-scroll" id="duel-sequence" aria-label="A duel in four moves">
+      <div class="duel-sticky">
+        <div class="duel-scan" aria-hidden="true"></div>
+        <div class="container duel-shell">
+          <div class="duel-topline">
+            <span>LIVE SIMULATION / 90 SECONDS</span>
+            <span class="duel-scroll-status">SCROLL TO ADVANCE <b>↓</b></span>
+          </div>
+          <div class="duel-track" aria-hidden="true"><span></span></div>
+          <svg class="duel-thread" viewBox="0 0 140 520" preserveAspectRatio="none" aria-hidden="true">
+            <path class="thread-line" pathLength="100" d="M70,10 C18,110 122,180 70,270 S18,410 70,510" />
+            <circle class="thread-node" cx="70" cy="10" r="4" />
+            <circle class="thread-node" cx="70" cy="183" r="4" />
+            <circle class="thread-node" cx="70" cy="356" r="4" />
+            <circle class="thread-node" cx="70" cy="510" r="4" />
+            <circle class="thread-cursor" cx="70" cy="10" r="6" />
+          </svg>
+          <div class="duel-layout">
+            <div class="duel-copy">
+              <article class="duel-step active" data-duel-step="0">
+                <span class="duel-step-index">01 / CHALLENGE</span>
+                <h2>Pick your<br><em>rival.</em></h2>
+                <p>A friend across town or a stranger across the world. Matchmaking uses verified form, not profile photos.</p>
+                <span class="duel-step-tag">MATCH FOUND · LONDON</span>
+              </article>
+              <article class="duel-step" data-duel-step="1">
+                <span class="duel-step-index">02 / SYNC</span>
+                <h2>Same clock.<br><em>Same rules.</em></h2>
+                <p>Fifty reps. Ninety seconds. Both cameras lock in, both athletes confirm, and the terms cannot change mid-duel.</p>
+                <span class="duel-step-tag">TARGET 50 · 01:30 · VERIFIED</span>
+              </article>
+              <article class="duel-step" data-duel-step="2">
+                <span class="duel-step-index">03 / REP</span>
+                <h2>Every rep<br><em>has a witness.</em></h2>
+                <p>Depth, lockout, and body line are checked on-device. Clean reps tick. Everything else gets flagged, live.</p>
+                <span class="duel-step-tag">FORM 96% · 1 FLAGGED REP</span>
+              </article>
+              <article class="duel-step" data-duel-step="3">
+                <span class="duel-step-index">04 / RESULT</span>
+                <h2>The board<br><em>remembers.</em></h2>
+                <p>The count is final, the streak moves, and your rank updates before you catch your breath. Then comes the rematch.</p>
+                <span class="duel-step-tag">YOU WIN · +4 REPS · STREAK 14</span>
+              </article>
+            </div>
+
+            <div class="duel-console" aria-label="Animated duel scoreboard">
+              <div class="console-corners" aria-hidden="true"></div>
+              <div class="console-head"><span><i></i> DUEL / 0142</span><span class="console-status">CONNECTING</span></div>
+              <div class="console-arena" aria-hidden="true">
+                <span class="arena-ring ring-a"></span><span class="arena-ring ring-b"></span><span class="arena-ring ring-c"></span>
+                <span class="arena-cross cross-x"></span><span class="arena-cross cross-y"></span>
+                <strong class="arena-reps">42</strong>
+                <span class="arena-label">VERIFIED REPS</span>
+              </div>
+              <div class="console-score">
+                <div><span>YOU</span><strong class="duel-live-you">00</strong><small>CLEAN REPS</small></div>
+                <span class="console-vs">VS</span>
+                <div><span>MARCUS K.</span><strong class="duel-live-them">00</strong><small>CLEAN REPS</small></div>
+              </div>
+              <div class="console-bars" aria-hidden="true"><span></span><span></span></div>
+              <div class="console-foot"><span>TIME / <b class="duel-time">01:30</b></span><span>FORM / <b class="duel-form">100%</b></span><span>CAM / SYNCED</span></div>
+            </div>
+          </div>
+          <div class="duel-nav" aria-label="Duel sequence chapters">
+            <button class="active" data-duel-jump="0" aria-label="Go to challenge"><span>01</span><i></i></button>
+            <button data-duel-jump="1" aria-label="Go to sync"><span>02</span><i></i></button>
+            <button data-duel-jump="2" aria-label="Go to reps"><span>03</span><i></i></button>
+            <button data-duel-jump="3" aria-label="Go to result"><span>04</span><i></i></button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section manifesto">
@@ -154,7 +235,7 @@
     </section>
 
     <section class="section paper-dark">
-      <div class="section-index" aria-hidden="true">02</div>
+      <div class="section-index" data-parallax="-0.045" aria-hidden="true">02</div>
       <div class="container">
         <div class="rise">
           <div class="section-label light">§ 02 / THE LOOP</div>
@@ -211,8 +292,8 @@
           <svg class="chart-svg" viewBox="0 0 760 230" preserveAspectRatio="none" role="img" aria-label="Rep lead over 90 seconds, You 42 versus Marcus 38">
             <defs>
               <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ff4d1f" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#ff4d1f" stop-opacity="0" />
+                <stop offset="0%" stop-color="#e46545" stop-opacity="0.24" />
+                <stop offset="100%" stop-color="#e46545" stop-opacity="0" />
               </linearGradient>
             </defs>
             <g class="chart-grid">
@@ -254,14 +335,14 @@
         <div class="section-heading-row rise">
           <div>
             <div class="section-label">§ 06 / PRICING</div>
-            <h2>Free gets you in.<br><span class="muted">Pro and Duel Pass take the brakes off.</span></h2>
+            <h2>Free gets you in.<br><span class="muted">Pro takes the brakes off.</span></h2>
           </div>
-          <a class="text-link" href="pricing.html">See all 5 plans <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="pricing.html">See plans <span aria-hidden="true">→</span></a>
         </div>
         <div class="price-teaser rise">
-          <div class="price-teaser-item"><span class="tag">FREE</span><strong>₹0<small>/mo</small></strong><p>3 live duels a day. Standard matchmaking &amp; public India + global boards.</p></div>
-          <div class="price-teaser-item marked"><span class="tag">PRO</span><strong>₹149–₹199<small>/mo</small></strong><p>Unlimited duels, AI form check, private rooms. Or ₹999–₹1,299/yr (~45% off).</p></div>
-          <div class="price-teaser-item"><span class="tag">DUEL PASS</span><strong>₹2,499<small>/once</small></strong><p>Lifetime Pro access &amp; Founding Dueller badge. Weekly Starter from ₹49/wk.</p></div>
+          <div class="price-teaser-item"><span class="tag">FREE</span><strong>₹0</strong><p>3 duels a week. Friends only.</p></div>
+          <div class="price-teaser-item marked"><span class="tag">PRO</span><strong>₹19<small>/wk</small></strong><p>Unlimited duels, form check, global board.</p></div>
+          <div class="price-teaser-item"><span class="tag">ELITE</span><strong>₹49<small>/wk</small></strong><p>Tournaments and a human review of your form.</p></div>
         </div>
       </div>
     </section>
@@ -288,7 +369,7 @@
       <div class="container footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="RepDuels home">
-            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" />
             <span class="brand-name">REP<span>DUELS</span></span>
           </a>
           <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
@@ -311,13 +392,12 @@
           <a href="faq.html">FAQ</a>
           <a href="app.html">Download</a>
           <a href="mailto:hello@repduels.app">Contact</a>
-          <a href="admin.html">Admin</a>
         </div>
         <div class="footer-col">
           <span class="footer-head">Legal</span>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
-          <a href="#cookies" data-cookie-settings>Cookies</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
         </div>
       </div>
       <div class="container footer-bottom">
@@ -328,6 +408,5 @@
 
     <script src="assets/vendor/lenis.min.js"></script>
     <script src="script.js"></script>
-    <script type="module" src="firebase-client.js"></script>
   </body>
 </html>

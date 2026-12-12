@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#12100d" />
+    <title>App UI Design — RepDuels</title>
+    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #12100d;
+        --ink-soft: #1b1916;
+        --ink-card: #1a1815;
+        --paper: #f5f0e8;
+        --paper-warm: #efe8dc;
+        --paper-card: #fbf8f2;
+        --white: #fffdf9;
+        --orange: #ff4d1c;
+        --orange-soft: #ff6a3d;
+        --orange-pale: rgba(255, 77, 28, 0.1);
+        --line: #d9d1c3;
+        --line-strong: #bfb5a2;
+        --muted: #5f5a52;
+        --muted-light: #8a847a;
+        --olive: #6b7c6a;
+
+        --display: "Anton", Impact, "Arial Black", sans-serif;
+        --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --mono: "DM Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+        --radius: 2px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        pointer-events: none;
+        opacity: 0.045;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 180px 180px;
+      }
+
+      /* Top bar */
+      .topbar {
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+        position: sticky;
+        top: 0;
+        z-index: 40;
+      }
+      .topbar-inner {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .brand-name {
+        font-family: var(--display);
+        font-size: 24px;
+        letter-spacing: 0.02em;
+        line-height: 1;
+      }
+      .brand-name span { color: var(--orange); }
+      .topbar-meta {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .topbar-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-radius: var(--radius);
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid var(--ink);
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+      .btn-primary {
+        background: var(--orange);
+        color: var(--white);
+        border-color: var(--orange);
+      }
+      .btn-primary:hover { background: var(--orange-soft); }
+      .btn-ghost {
+        background: transparent;
+        color: var(--ink);
+      }
+      .btn-ghost:hover { background: var(--paper-warm); }
+
+      /* Hero */
+      .hero {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 48px 24px 32px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+      }
+      .section-label {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--orange);
+        margin-bottom: 10px;
+      }
+      .hero h1 {
+        font-family: var(--display);
+        font-size: clamp(44px, 6vw, 76px);
+        line-height: 0.92;
+        text-transform: uppercase;
+        margin: 0;
+      }
+      .hero-sub {
+        max-width: 460px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.55;
+        margin: 0;
+      }
+
+      /* Mode Switcher */
+      .controls {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .pill-group {
+        display: inline-flex;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius);
+        background: var(--paper-card);
+        padding: 3px;
+      }
+      .pill-btn {
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 8px 14px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        border-radius: var(--radius);
+      }
+      .pill-btn.active {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .token-strip {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .swatch i {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        border: 1px solid rgba(0,0,0,0.15);
+        display: inline-block;
+      }
+
+      /* Gallery Grid */
+      .gallery {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 16px 24px 80px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 36px 28px;
+        justify-items: center;
+      }
+      .gallery.single-mode {
+        grid-template-columns: 1fr;
+      }
+
+      .screen-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        max-width: 340px;
+      }
+      .screen-caption {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 6px;
+      }
+      .screen-caption strong {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Phone Frame */
+      .phone {
+        width: 330px;
+        height: 680px;
+        background: var(--ink);
+        border-radius: 34px;
+        padding: 12px;
+        box-shadow: 0 24px 48px rgba(18, 16, 13, 0.18), 0 0 0 1px rgba(18, 16, 13, 0.08);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .phone-screen {
+        flex: 1;
+        background: var(--paper);
+        border-radius: 24px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .phone-screen.dark {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      /* Status Bar */
+      .status-bar {
+        padding: 10px 18px 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        flex-shrink: 0;
+      }
+      .notch {
+        width: 72px;
+        height: 18px;
+        background: var(--ink);
+        border-radius: 12px;
+      }
+      .phone-screen.dark .notch {
+        background: #000;
+        border: 1px solid rgba(255,255,255,0.08);
+      }
+
+      /* App Content Area */
+      .app-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .app-body::-webkit-scrollbar { width: 0; }
+
+      /* App Header */
+      .app-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .app-title-sm {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .phone-screen.dark .app-title-sm { color: var(--muted-light); }
+      .app-h1 {
+        font-family: var(--display);
+        font-size: 28px;
+        line-height: 0.95;
+        text-transform: uppercase;
+        margin: 2px 0 0;
+      }
+      .elo-pill {
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 5px 9px;
+        background: var(--ink);
+        color: var(--paper);
+        border-radius: var(--radius);
+        letter-spacing: 0.08em;
+      }
+      .elo-pill span { color: var(--orange); }
+
+      /* Cards inside App */
+      .app-card {
+        background: var(--paper-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+      }
+      .app-card.ink {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+      .app-card.orange {
+        background: var(--orange);
+        color: var(--white);
+        border-color: var(--orange);
+      }
+
+      .card-kicker {
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        opacity: 0.75;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .big-stat {
+        font-family: var(--display);
+        font-size: 42px;
+        line-height: 0.92;
+        letter-spacing: 0.01em;
+      }
+      .big-stat span { color: var(--orange); }
+
+      .duel-cta {
+        width: 100%;
+        padding: 14px;
+        background: var(--orange);
+        color: var(--white);
+        border: 0;
+        border-radius: var(--radius);
+        font-family: var(--display);
+        font-size: 20px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .duel-cta:hover { background: var(--orange-soft); }
+
+      .mini-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .mini-val {
+        font-family: var(--display);
+        font-size: 24px;
+        line-height: 1;
+      }
+      .mini-lbl {
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* Match row */
+      .match-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .match-row:last-child { border-bottom: 0; padding-bottom: 0; }
+      .match-handle { font-weight: 600; }
+      .match-meta {
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .badge-w {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        padding: 3px 7px;
+        background: rgba(107, 124, 106, 0.16);
+        color: #3d4d3c;
+        border-radius: var(--radius);
+      }
+      .badge-l {
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        padding: 3px 7px;
+        background: var(--orange-pale);
+        color: var(--orange);
+        border-radius: var(--radius);
+      }
+
+      /* Bottom Tab Bar */
+      .tab-bar {
+        border-top: 1px solid var(--line);
+        background: var(--paper-card);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 8px 6px 12px;
+        flex-shrink: 0;
+      }
+      .phone-screen.dark .tab-bar {
+        background: var(--ink-soft);
+        border-top-color: rgba(245, 240, 232, 0.12);
+      }
+      .tab-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 4px 0;
+      }
+      .tab-item.active { color: var(--orange); }
+      .tab-dot {
+        width: 16px;
+        height: 2px;
+        background: currentColor;
+        border-radius: 1px;
+      }
+
+      /* Live Duel HUD */
+      .hud-camera {
+        flex: 1;
+        background: radial-gradient(circle at 50% 42%, #2a2620 0%, #12100d 75%);
+        border: 1px solid rgba(245, 240, 232, 0.14);
+        border-radius: var(--radius);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px;
+        min-height: 260px;
+      }
+      .hud-corners::before, .hud-corners::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-color: var(--orange);
+        border-style: solid;
+      }
+      .hud-corners::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+      .hud-corners::after { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+      .hud-top {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.12em;
+      }
+      .live-dot {
+        color: var(--orange);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .live-dot i {
+        width: 6px;
+        height: 6px;
+        background: var(--orange);
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .hud-center {
+        text-align: center;
+      }
+      .hud-reps {
+        font-family: var(--display);
+        font-size: 84px;
+        line-height: 0.85;
+        color: var(--paper);
+      }
+      .hud-reps span {
+        font-size: 28px;
+        color: var(--muted-light);
+      }
+      .hud-form {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 4px 10px;
+        background: rgba(255, 77, 28, 0.18);
+        border: 1px solid var(--orange);
+        color: var(--orange-soft);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .progress-track {
+        height: 6px;
+        background: rgba(245, 240, 232, 0.12);
+        border-radius: 1px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--orange);
+      }
+      .progress-fill.rival {
+        background: var(--paper);
+        opacity: 0.65;
+      }
+
+      /* Leaderboard */
+      .lb-row {
+        display: grid;
+        grid-template-columns: 32px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: var(--paper-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+      }
+      .lb-row.me {
+        border-color: var(--orange);
+        background: var(--orange-pale);
+      }
+      .lb-rank {
+        font-family: var(--display);
+        font-size: 20px;
+        color: var(--muted);
+      }
+      .lb-row:first-child .lb-rank { color: var(--orange); }
+
+      /* Tally */
+      .tally { display: inline-flex; gap: 3px; }
+      .tally i { width: 2px; height: 14px; background: var(--line-strong); display: block; }
+      .tally i.acc { background: var(--orange); height: 16px; }
+    </style>
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html">
+          <span class="brand-name">REP<span>DUELS</span></span>
+        </a>
+        <div class="topbar-meta">MOBILE APP UI SYSTEM / SEASON 01</div>
+        <div class="topbar-actions">
+          <a class="btn btn-ghost" href="app.html">Waitlist Page</a>
+          <a class="btn btn-primary" href="index.html">Website ↗</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="section-label">§ APP UI DESIGN / MATCHING WEBSITE SYSTEM</div>
+        <h1>The Arena,<br>In Your Pocket.</h1>
+      </div>
+      <p class="hero-sub">
+        Five core mobile screens built directly from the RepDuels editorial poster system:
+        warm paper (<code>#f5f0e8</code>), deep ink (<code>#12100d</code>), signal orange (<code>#ff4d1c</code>),
+        <code>Anton</code> display type, and <code>DM Mono</code> telemetry.
+      </p>
+    </section>
+
+    <div class="controls">
+      <div class="pill-group" role="tablist" aria-label="View mode">
+        <button class="pill-btn active" id="btnAll" onclick="setMode('all')">All 5 Screens</button>
+        <button class="pill-btn" id="btnInteractive" onclick="setMode('interactive')">Interactive Prototype</button>
+      </div>
+      <div class="token-strip">
+        <span class="swatch"><i style="background:#f5f0e8"></i> Paper #F5F0E8</span>
+        <span class="swatch"><i style="background:#12100d"></i> Ink #12100D</span>
+        <span class="swatch"><i style="background:#ff4d1c"></i> Orange #FF4D1C</span>
+        <span class="swatch">Anton + DM Sans + DM Mono</span>
+      </div>
+    </div>
+
+    <main class="gallery" id="gallery">
+      <!-- SCREEN 1: ARENA HOME -->
+      <div class="screen-wrap" data-screen="arena">
+        <div class="screen-caption"><span>01 / HOME</span><strong>ARENA DASHBOARD</strong></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:41</span><div class="notch"></div><span>5G 100%</span></div>
+            <div class="app-body">
+              <div class="app-head">
+                <div>
+                  <div class="app-title-sm">SEASON 01 · DAY 14</div>
+                  <div class="app-h1">THE ARENA</div>
+                </div>
+                <div class="elo-pill">ELO <span>1,420</span></div>
+              </div>
+
+              <div class="app-card ink">
+                <div class="card-kicker"><span>DAILY STREAK</span><span>NO HALF REPS</span></div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                  <div class="big-stat">12 <span>DAYS</span></div>
+                  <div class="tally" aria-hidden="true">
+                    <i class="acc"></i><i class="acc"></i><i class="acc"></i><i class="acc"></i><i></i>
+                  </div>
+                </div>
+              </div>
+
+              <button class="duel-cta" onclick="setMode('interactive'); switchTab('duel')">
+                <span>START 90S DUEL</span>
+                <span>↗</span>
+              </button>
+
+              <div class="mini-grid">
+                <div class="app-card">
+                  <div class="mini-val">50</div>
+                  <div class="mini-lbl">TARGET REPS</div>
+                </div>
+                <div class="app-card">
+                  <div class="mini-val" style="color:var(--orange)">78%</div>
+                  <div class="mini-lbl">WIN RATE</div>
+                </div>
+              </div>
+
+              <div class="app-card">
+                <div class="card-kicker"><span>RECENT DUELS</span><span>LAST 3</span></div>
+                <div class="match-row">
+                  <div>
+                    <div class="match-handle">@kairo_lifts</div>
+                    <div class="match-meta">50 – 44 REPS · 01:18</div>
+                  </div>
+                  <span class="badge-w">WIN +24</span>
+                </div>
+                <div class="match-row">
+                  <div>
+                    <div class="match-handle">@mira.fit</div>
+                    <div class="match-meta">48 – 50 REPS · 01:30</div>
+                  </div>
+                  <span class="badge-l">LOSS -16</span>
+                </div>
+                <div class="match-row">
+                  <div>
+                    <div class="match-handle">@devon_99</div>
+                    <div class="match-meta">50 – 39 REPS · 01:12</div>
+                  </div>
+                  <span class="badge-w">WIN +21</span>
+                </div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <button class="tab-item active"><span class="tab-dot"></span>Arena</button>
+              <button class="tab-item"><span class="tab-dot"></span>Duel</button>
+              <button class="tab-item"><span class="tab-dot"></span>Board</button>
+              <button class="tab-item"><span class="tab-dot"></span>Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: LIVE DUEL HUD -->
+      <div class="screen-wrap" data-screen="duel">
+        <div class="screen-caption"><span>02 / LIVE</span><strong>CAMERA DUEL HUD</strong></div>
+        <div class="phone">
+          <div class="phone-screen dark">
+            <div class="status-bar"><span>9:42</span><div class="notch"></div><span>REC ●</span></div>
+            <div class="app-body">
+              <div class="hud-camera hud-corners">
+                <div class="hud-top">
+                  <span class="live-dot"><i></i> POSE LOCKED</span>
+                  <span>00:42 LEFT</span>
+                </div>
+                <div class="hud-center">
+                  <div class="hud-reps" id="liveReps">34<span>/50</span></div>
+                  <div class="hud-form">✓ FULL DEPTH · 98% FORM</div>
+                </div>
+                <div class="hud-top" style="opacity:0.7">
+                  <span>VS @KAIRO_LIFTS</span>
+                  <span>PACE: 38 RPM</span>
+                </div>
+              </div>
+
+              <div class="app-card ink" style="border-color:rgba(245,240,232,0.14)">
+                <div class="card-kicker"><span>YOU</span><span>34 / 50 REPS</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+                <div class="card-kicker" style="margin-top:12px"><span>@KAIRO_LIFTS</span><span>29 / 50 REPS</span></div>
+                <div class="progress-track"><div class="progress-fill rival" style="width:58%"></div></div>
+              </div>
+
+              <button class="duel-cta" style="background:var(--ink-soft); border:1px solid rgba(245,240,232,0.2); font-size:15px; justify-content:center;" onclick="tapRep()">
+                + SIMULATE REP (TAP)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: POST-MATCH RESULT -->
+      <div class="screen-wrap" data-screen="result">
+        <div class="screen-caption"><span>03 / RESULT</span><strong>POST-DUEL POSTER</strong></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:44</span><div class="notch"></div><span>5G 100%</span></div>
+            <div class="app-body">
+              <div class="app-card orange">
+                <div class="card-kicker"><span>DUEL #4092 · COMPLETE</span><span>01:14</span></div>
+                <div class="big-stat" style="font-size:54px; color:var(--white)">VICTORY.</div>
+                <div style="font-family:var(--mono); font-size:11px; margin-top:6px;">+24 ELO · NEW RANK #18</div>
+              </div>
+
+              <div class="mini-grid">
+                <div class="app-card">
+                  <div class="card-kicker"><span>YOU</span></div>
+                  <div class="mini-val">50 <span style="font-size:14px; color:var(--muted)">REPS</span></div>
+                  <div class="mini-lbl">01:14 · 97% FORM</div>
+                </div>
+                <div class="app-card">
+                  <div class="card-kicker"><span>@KAIRO</span></div>
+                  <div class="mini-val" style="color:var(--muted)">44 <span style="font-size:14px">REPS</span></div>
+                  <div class="mini-lbl">01:30 · 91% FORM</div>
+                </div>
+              </div>
+
+              <div class="app-card">
+                <div class="card-kicker"><span>SPLIT TELEMETRY</span><span>NO HALF REPS</span></div>
+                <div class="match-row"><span>Peak Pace</span><strong style="font-family:var(--mono)">44 RPM</strong></div>
+                <div class="match-row"><span>Rejected Reps</span><strong style="font-family:var(--mono); color:var(--orange)">01</strong></div>
+                <div class="match-row"><span>Streak</span><strong style="font-family:var(--mono)">13 DAYS</strong></div>
+              </div>
+
+              <button class="duel-cta"><span>REMATCH @KAIRO</span><span>↻</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: LEADERBOARD -->
+      <div class="screen-wrap" data-screen="board">
+        <div class="screen-caption"><span>04 / STANDINGS</span><strong>SEASON 01 BOARD</strong></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:45</span><div class="notch"></div><span>5G 100%</span></div>
+            <div class="app-body">
+              <div class="app-head">
+                <div>
+                  <div class="app-title-sm">SEASON 01</div>
+                  <div class="app-h1">LEADERBOARD</div>
+                </div>
+                <div class="elo-pill">GLOBAL</div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="lb-row">
+                  <div class="lb-rank">01</div>
+                  <div><div class="match-handle">@soren_v</div><div class="match-meta">4,820 REPS · 92% W</div></div>
+                  <div class="elo-pill">1,890</div>
+                </div>
+                <div class="lb-row">
+                  <div class="lb-rank">02</div>
+                  <div><div class="match-handle">@nadia.k</div><div class="match-meta">4,410 REPS · 88% W</div></div>
+                  <div class="elo-pill">1,815</div>
+                </div>
+                <div class="lb-row">
+                  <div class="lb-rank">03</div>
+                  <div><div class="match-handle">@tomas_90s</div><div class="match-meta">3,990 REPS · 84% W</div></div>
+                  <div class="elo-pill">1,760</div>
+                </div>
+                <div class="lb-row me">
+                  <div class="lb-rank" style="color:var(--orange)">18</div>
+                  <div><div class="match-handle">@you (AKSHANSH)</div><div class="match-meta">1,640 REPS · 78% W</div></div>
+                  <div class="elo-pill">1,420</div>
+                </div>
+                <div class="lb-row">
+                  <div class="lb-rank">19</div>
+                  <div><div class="match-handle">@kairo_lifts</div><div class="match-meta">1,590 REPS · 74% W</div></div>
+                  <div class="elo-pill">1,396</div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <button class="tab-item"><span class="tab-dot"></span>Arena</button>
+              <button class="tab-item"><span class="tab-dot"></span>Duel</button>
+              <button class="tab-item active"><span class="tab-dot"></span>Board</button>
+              <button class="tab-item"><span class="tab-dot"></span>Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 5: PROFILE -->
+      <div class="screen-wrap" data-screen="profile">
+        <div class="screen-caption"><span>05 / ATHLETE</span><strong>PROFILE &amp; BASELINE</strong></div>
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="status-bar"><span>9:46</span><div class="notch"></div><span>5G 100%</span></div>
+            <div class="app-body">
+              <div class="app-head">
+                <div>
+                  <div class="app-title-sm">ATHLETE FILE / 018</div>
+                  <div class="app-h1">@AKSHANSH</div>
+                </div>
+                <div class="elo-pill">WAVE <span>03</span></div>
+              </div>
+
+              <div class="app-card ink">
+                <div class="card-kicker"><span>LIFETIME VOLUME</span><span>SEASON 01</span></div>
+                <div class="big-stat">1,640 <span>REPS</span></div>
+              </div>
+
+              <div class="mini-grid">
+                <div class="app-card">
+                  <div class="mini-val">01:12</div>
+                  <div class="mini-lbl">FASTEST 50</div>
+                </div>
+                <div class="app-card">
+                  <div class="mini-val">32</div>
+                  <div class="mini-lbl">BASELINE SET</div>
+                </div>
+              </div>
+
+              <div class="app-card">
+                <div class="card-kicker"><span>CALIBRATION</span><span>READY</span></div>
+                <p style="font-size:13px; color:var(--muted); margin:0 0 10px;">
+                  Camera depth threshold: <strong>90° elbow</strong>. Recalibrate anytime before a ranked duel.
+                </p>
+                <div class="match-row"><span>iOS Pose Engine</span><strong style="font-family:var(--mono)">60 FPS</strong></div>
+                <div class="match-row"><span>Haptic Rep Tick</span><strong style="font-family:var(--mono); color:var(--orange)">ON</strong></div>
+              </div>
+            </div>
+            <div class="tab-bar">
+              <button class="tab-item"><span class="tab-dot"></span>Arena</button>
+              <button class="tab-item"><span class="tab-dot"></span>Duel</button>
+              <button class="tab-item"><span class="tab-dot"></span>Board</button>
+              <button class="tab-item active"><span class="tab-dot"></span>Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      let reps = 34;
+      function tapRep() {
+        reps = reps >= 50 ? 1 : reps + 1;
+        const el = document.getElementById('liveReps');
+        if (el) el.innerHTML = `${reps}<span>/50</span>`;
+      }
+
+      function setMode(mode) {
+        const gallery = document.getElementById('gallery');
+        const btnAll = document.getElementById('btnAll');
+        const btnInt = document.getElementById('btnInteractive');
+        const screens = document.querySelectorAll('.screen-wrap');
+
+        if (mode === 'interactive') {
+          gallery.classList.add('single-mode');
+          btnInt.classList.add('active');
+          btnAll.classList.remove('active');
+          switchTab('arena');
+        } else {
+          gallery.classList.remove('single-mode');
+          btnAll.classList.add('active');
+          btnInt.classList.remove('active');
+          screens.forEach(s => s.style.display = 'flex');
+        }
+      }
+
+      function switchTab(name) {
+        const gallery = document.getElementById('gallery');
+        if (!gallery.classList.contains('single-mode')) return;
+        document.querySelectorAll('.screen-wrap').forEach(s => {
+          s.style.display = s.dataset.screen === name ? 'flex' : 'none';
+        });
+      }
+    </script>
+  </body>
+</html>

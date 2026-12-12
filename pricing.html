@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#f3efe6" />
     <title>Pricing — RepDuels</title>
-    <meta name="description" content="RepDuels INR pricing: Free (₹0/mo), Weekly Starter (₹49/wk), Monthly Pro (₹149–₹199/mo), Annual Pro (₹999–₹1,299/yr), and Duel Pass Lifetime (₹2,499)." />
-    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <meta name="description" content="RepDuels pricing: free to start, Pro for unlimited duels, Elite for tournaments and form review." />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=4" />
   </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
@@ -34,7 +34,7 @@
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="index.html" aria-label="RepDuels home">
-          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <img src="assets/mark-dark.png" alt="" class="brand-mark" />
           <span class="brand-name">REP<span>DUELS</span></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Main navigation">
@@ -60,8 +60,12 @@
         <div class="page-hero-copy rise">
           <div class="section-label">§ 01 / PRICING</div>
           <h1 class="page-title">Pay for<br>what you use.</h1>
-          <p class="lede wide">Free gets you into a duel. Weekly Starter lets you test a weekend. Pro removes the limits, and Duel Pass locks it in for life.</p>
-          <div class="hero-meta"><span>NO CONTRACTS</span><span>UPI &amp; CARDS</span><span>SAVE ~45% YEARLY</span></div>
+          <p class="lede wide">Free gets you into a duel. Pro removes the limits. Elite is for people who treat this like a sport.</p>
+          <div class="hero-meta"><span>NO CONTRACTS</span><span>CANCEL ANYTIME</span><span>YEARLY −25%</span></div>
+          <div class="billing-toggle" role="group" aria-label="Billing period">
+            <button class="billing-btn active" data-cycle="monthly">Monthly</button>
+            <button class="billing-btn" data-cycle="annual">Yearly <span class="save-badge">−25%</span></button>
+          </div>
         </div>
 
         <aside class="page-aside rise" aria-label="Page summary">
@@ -69,10 +73,10 @@
           <div class="page-aside-index" aria-hidden="true">04</div>
           <dl class="page-aside-stats">
             <div><dt>FREE</dt><dd>₹0</dd></div>
-            <div><dt>PRO</dt><dd>₹149/mo</dd></div>
-            <div><dt>DUEL PASS</dt><dd>₹2,499</dd></div>
+            <div><dt>PRO</dt><dd>₹19/wk</dd></div>
+            <div><dt>ELITE</dt><dd>₹49/wk</dd></div>
           </dl>
-          <p class="page-aside-note">7-day free trial on Annual Pro. Pay via UPI or card — your reps and history stay yours forever.</p>
+          <p class="page-aside-note">Yearly plans are billed once. Your account, reps, and history stay yours forever.</p>
         </aside>
 
       </div>
@@ -80,69 +84,54 @@
 
     <section class="section section-tight">
       <div class="container">
-        <div class="section-label rise">§ 02 / PLANS</div>
+        <div class="rise">
+          <div class="section-label">§ 02 / PLANS</div>
+        </div>
         <div class="price-grid rise">
           <article class="price-card">
-            <span class="price-tag">FREE TIER</span>
-            <p class="price-for">Best for: Casual challengers.</p>
-            <div class="price"><span class="currency">₹</span><strong class="amount">0</strong><small>/ month</small></div>
+            <span class="price-tag">FREE</span>
+            <p class="price-for">For trying it out.</p>
+            <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="0" data-annual="0">0</strong><small>/ forever</small></div>
             <a class="btn btn-line btn-block" href="app.html">Start free <span aria-hidden="true">↗</span></a>
             <ul>
-              <li>3 live duels per day</li>
-              <li>Standard matchmaking</li>
-              <li>Public India &amp; global leaderboards</li>
-              <li>Basic rep &amp; streak stats</li>
-            </ul>
-          </article>
-          <article class="price-card">
-            <span class="price-tag">WEEKLY STARTER</span>
-            <p class="price-for">Best for: Weekend challenges &amp; testing.</p>
-            <div class="price"><span class="currency">₹</span><strong class="amount">49</strong><small>/ week</small></div>
-            <a class="btn btn-line btn-block" href="app.html">Get Weekly Starter <span aria-hidden="true">↗</span></a>
-            <ul>
-              <li>7 days of unlimited duels</li>
-              <li>Private friend rooms</li>
-              <li>Great low-friction impulse buy via UPI</li>
-            </ul>
-          </article>
-          <article class="price-card">
-            <span class="price-tag">MONTHLY PRO</span>
-            <p class="price-for">Best for: Regular competitors.</p>
-            <div class="price"><span class="currency">₹</span><strong class="amount amount-range">149 – ₹199</strong><small>/ mo</small></div>
-            <a class="btn btn-line btn-block" href="app.html">Get Monthly Pro <span aria-hidden="true">↗</span></a>
-            <ul>
-              <li>Unlimited live pushup duels</li>
-              <li>Custom private rooms (duel friends directly)</li>
-              <li>AI form check &amp; rep-tracking verification</li>
-              <li>Priority matchmaking &amp; streak freezes</li>
+              <li>3 duels per week</li>
+              <li>Manual rep counting</li>
+              <li>Friend challenges</li>
+              <li>Weekly leaderboard</li>
+              <li>Basic rep history</li>
             </ul>
           </article>
           <article class="price-card featured">
-            <div class="featured-badge">MOST POPULAR</div>
-            <span class="price-tag">ANNUAL PRO</span>
-            <p class="price-for">Best for: Serious athletes.</p>
-            <div class="price"><span class="currency">₹</span><strong class="amount amount-range">999 – ₹1,299</strong><small>/ yr</small><span class="price-sub">~₹83–₹108/mo</span></div>
-            <a class="btn btn-primary btn-block" href="app.html">Start 7-day free trial <span aria-hidden="true">↗</span></a>
+            <div class="featured-badge">MOST PICKED</div>
+            <span class="price-tag">PRO</span>
+            <p class="price-for">For showing up regularly.</p>
+            <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="499" data-annual="374">19</strong><small class="period">/ week</small></div>
+            <a class="btn btn-primary btn-block" href="app.html">Get Pro <span aria-hidden="true">↗</span></a>
             <ul>
-              <li>Save ~45% over monthly</li>
-              <li>Everything in Monthly Pro</li>
-              <li>Full training history &amp; AI analytics</li>
-              <li>Private tournaments &amp; exclusive badges</li>
-              <li>7-day free trial</li>
+              <li>Unlimited duels</li>
+              <li>On-device form verification</li>
+              <li>Global leaderboard</li>
+              <li>Fair matchmaking</li>
+              <li>Duel stakes</li>
+              <li>Full rep log</li>
             </ul>
           </article>
           <article class="price-card">
-            <span class="price-tag">DUEL PASS / LIFETIME</span>
-            <p class="price-for">Best for: Power users &amp; early adopters.</p>
-            <div class="price"><span class="currency">₹</span><strong class="amount amount-range">2,499</strong><small>/ one-time</small></div>
-            <a class="btn btn-line btn-block" href="app.html">Get Duel Pass <span aria-hidden="true">↗</span></a>
+            <span class="price-tag">ELITE</span>
+            <p class="price-for">For treating it like a sport.</p>
+            <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="999" data-annual="749">49</strong><small class="period">/ week</small></div>
+            <a class="btn btn-line btn-block" href="app.html">Get Elite <span aria-hidden="true">↗</span></a>
             <ul>
-              <li>Lifetime access to all Pro features</li>
-              <li>"Founding Dueller" profile halo &amp; badge</li>
+              <li>Everything in Pro</li>
+              <li>Season tournaments</li>
+              <li>Priority matchmaking</li>
+              <li>Monthly form review</li>
+              <li>Elite season badge</li>
+              <li>CSV data export</li>
             </ul>
           </article>
         </div>
-        <p class="fineprint rise">Annual Pro includes a 7-day free trial and saves ~45% over monthly. Weekly Starter &amp; Duel Pass support instant UPI checkout — your reps and history stay yours.</p>
+        <p class="fineprint rise">Yearly plans are billed once. Cancel in two taps — your reps and history stay yours.</p>
       </div>
     </section>
 
@@ -154,18 +143,18 @@
         </div>
         <div class="table-wrap rise">
           <table class="compare-table">
-            <thead><tr><th></th><th>FREE</th><th>WEEKLY</th><th>MONTHLY PRO</th><th>ANNUAL PRO</th><th>DUEL PASS</th></tr></thead>
+            <thead><tr><th></th><th>FREE</th><th>PRO</th><th>ELITE</th></tr></thead>
             <tbody>
-              <tr><td>Price</td><td>₹0 / mo</td><td>₹49 / wk</td><td>₹149–₹199 / mo</td><td>₹999–₹1,299 / yr</td><td>₹2,499 once</td></tr>
-              <tr><td>Live pushup duels</td><td>3 / day</td><td>Unlimited (7d)</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
-              <tr><td>Matchmaking</td><td>Standard</td><td>Standard</td><td>Priority</td><td>Priority</td><td>Priority</td></tr>
-              <tr><td>Private friend rooms</td><td>—</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td>Public India &amp; global boards</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td>AI form check &amp; verification</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td>Streak freezes</td><td>—</td><td>—</td><td>✓</td><td>✓</td><td>✓</td></tr>
-              <tr><td>Training history &amp; AI analytics</td><td>Basic stats</td><td>Basic stats</td><td>Standard</td><td>Full + CSV</td><td>Full + CSV</td></tr>
-              <tr><td>Private tournaments &amp; badges</td><td>—</td><td>—</td><td>—</td><td>✓</td><td>Founding halo</td></tr>
-              <tr><td>Free trial</td><td>—</td><td>—</td><td>—</td><td>7 days</td><td>One-time</td></tr>
+              <tr><td>Duels per week</td><td>3</td><td>Unlimited</td><td>Unlimited</td></tr>
+              <tr><td>Form verification</td><td>—</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Friend challenges</td><td>✓</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Global matchmaking</td><td>—</td><td>✓</td><td>Priority</td></tr>
+              <tr><td>Global leaderboard</td><td>Weekly only</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Duel stakes</td><td>—</td><td>✓</td><td>✓</td></tr>
+              <tr><td>Timestamped rep log</td><td>Basic</td><td>Full</td><td>Full</td></tr>
+              <tr><td>Season tournaments</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr><td>Monthly form review</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr><td>CSV export</td><td>—</td><td>—</td><td>✓</td></tr>
             </tbody>
           </table>
         </div>
@@ -195,7 +184,7 @@
       <div class="container footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="RepDuels home">
-            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" />
             <span class="brand-name">REP<span>DUELS</span></span>
           </a>
           <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
@@ -218,13 +207,12 @@
           <a href="faq.html">FAQ</a>
           <a href="app.html">Download</a>
           <a href="mailto:hello@repduels.app">Contact</a>
-          <a href="admin.html">Admin</a>
         </div>
         <div class="footer-col">
           <span class="footer-head">Legal</span>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
-          <a href="#cookies" data-cookie-settings>Cookies</a>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Cookies</a>
         </div>
       </div>
       <div class="container footer-bottom">
@@ -235,6 +223,5 @@
 
     <script src="assets/vendor/lenis.min.js"></script>
     <script src="script.js"></script>
-    <script type="module" src="firebase-client.js"></script>
   </body>
 </html>

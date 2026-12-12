@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FAFAFA" />
+    <title>Cookie Policy — RepDuels</title>
+    <meta name="description" content="RepDuels Cookie Policy: how we use local storage for session management, analytics, and cookie consent." />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=5" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
+      <div class="preloader-inner">
+        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
+        <div class="preloader-name">REP<span>DUELS</span></div>
+        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
+        <div class="preloader-track"><span id="preloaderFill"></span></div>
+        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
+      </div>
+      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
+      </div>
+    </div>
+
+    <header class="site-header" id="siteHeader">
+      <div class="container nav-inner">
+        <a class="brand" href="index.html" aria-label="RepDuels home">
+          <img src="assets/mark-dark.png" alt="" class="brand-mark" />
+          <span class="brand-name">REP<span>DUELS</span></span>
+        </a>
+        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="how-it-works.html">How it works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+          <a href="faq.html">FAQ</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true" class="icon">↗</span></a>
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-hero">
+        <div class="container page-hero-inner">
+          <div class="page-hero-copy rise">
+            <div class="section-label">§ 01 / COOKIE POLICY</div>
+            <h1 class="page-title">Cookies &amp;<br>local storage.</h1>
+            <p class="lede wide">Effective December 8, 2026. How RepDuels uses browser storage for session management, analytics, and consent preferences.</p>
+            <div class="hero-meta"><span>ESSENTIAL ONLY</span><span>NO THIRD-PARTY TRACKING</span><span>OPT-IN ANALYTICS</span></div>
+          </div>
+          <aside class="page-aside rise" aria-label="Document summary">
+            <div class="page-aside-top"><span>LEGAL / 03</span><span class="dot" aria-hidden="true"></span></div>
+            <div class="page-aside-index" aria-hidden="true">03</div>
+            <dl class="page-aside-stats">
+              <div><dt>EFFECTIVE</dt><dd>DEC 8, 2026</dd></div>
+              <div><dt>COOKIES</dt><dd>LOCALSTORAGE ONLY</dd></div>
+              <div><dt>CONSENT</dt><dd>REQUIRED</dd></div>
+            </dl>
+            <p class="page-aside-note">Questions? Write to <a href="mailto:hello@repduels.app">hello@repduels.app</a>.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <article class="legal-doc rise">
+            <section class="legal-section">
+              <h2 class="headline headline-3">1. What we store</h2>
+              <p>RepDuels does not use traditional HTTP cookies. Instead, we use <code>localStorage</code> (browser local storage) for the following purposes:</p>
+              <ul>
+                <li><strong>repduels_admin_session</strong> — Admin authentication token (admin users only). Expires on sign out.</li>
+                <li><strong>repduels_user_session</strong> — User authentication state (UID, email, display name). Persists across sessions.</li>
+                <li><strong>repduels_cookie_consent</strong> — Your cookie/analytics consent choice ("essential" or "all"). Persists for 1 year.</li>
+              </ul>
+              <p>We do not set any third-party tracking cookies, pixels, or fingerprinting scripts.</p>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="headline headline-3">2. Essential storage (always active)</h2>
+              <p>The following storage items are strictly necessary for the site to function and cannot be disabled:</p>
+              <ul>
+                <li>Admin session token — required for admin console access</li>
+                <li>User session token — required for signed-in user features (waitlist, dashboard, duels)</li>
+                <li>Cookie consent preference — required to remember your consent choice</li>
+              </ul>
+              <p>These items contain no personally identifiable information beyond what you provide during sign-in or admin login.</p>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="headline headline-3">3. Optional analytics (opt-in)</h2>
+              <p>If you choose "Accept all" on the cookie banner, we may enable Firebase Analytics to collect aggregated, anonymous usage data such as:</p>
+              <ul>
+                <li>Page views and navigation paths</li>
+                <li>Waitlist signup funnel metrics</li>
+                <li>Feature interaction events (button clicks, modal opens)</li>
+                <li>Performance timing (page load, API response times)</li>
+              </ul>
+              <p>This data does not include your email, name, duel results, or any identifying information. It is used solely to improve the RepDuels experience. You can withdraw consent at any time by clicking the <a href="#cookies" data-cookie-settings>Cookies</a> link in the footer and selecting "Essential only".</p>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="headline headline-3">4. Managing your preferences</h2>
+              <p>You can update your cookie/analytics preference at any time:</p>
+              <ol>
+                <li>Click the <a href="#cookies" data-cookie-settings>Cookies</a> link in the footer of any page.</li>
+                <li>Choose "Essential only" to disable analytics, or "Accept all" to enable them.</li>
+                <li>Your choice is saved immediately and applied on the next page load.</li>
+              </ol>
+              <p>To completely clear all RepDuels storage from your browser, use your browser's "Clear site data" or "Clear localStorage" function for repduels.app.</p>
+            </section>
+
+            <section class="legal-section">
+              <h2 class="headline headline-3">5. Contact</h2>
+              <p>For questions about this policy or data requests, contact <a href="mailto:hello@repduels.app">hello@repduels.app</a>.</p>
+            </section>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <section class="cta-band">
+      <div class="cta-marquee" aria-hidden="true">
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+      </div>
+      <div class="container cta-inner">
+        <div class="section-label light">THE FLOOR IS STILL THERE</div>
+        <h2>Go use it.</h2>
+        <p>One duel takes about three minutes. You'll remember the score longer than that.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true" class="icon">↗</span></a>
+          <a class="btn btn-secondary btn-lg" href="how-it-works.html">See a duel first</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="container footer-top">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="RepDuels home">
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" />
+            <span class="brand-name">REP<span>DUELS</span></span>
+          </a>
+          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
+          <div class="socials" aria-label="Social links">
+            <a href="#" aria-label="X">X</a>
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="TikTok">TT</a>
+            <a href="#" aria-label="YouTube">YT</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">The app</span>
+          <a href="how-it-works.html">How a duel works</a>
+          <a href="features.html">Features</a>
+          <a href="leaderboard.html">Leaderboard</a>
+          <a href="pricing.html">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Info</span>
+          <a href="faq.html">FAQ</a>
+          <a href="app.html">Download</a>
+          <a href="mailto:hello@repduels.app">Contact</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-head">Legal</span>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="cookies.html">Cookies</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
+        <span>Built for the last rep.</span>
+      </div>
+    </footer>
+
+    <nav class="mobile-dock" id="mobileDock" aria-label="Mobile quick navigation"></nav>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <script src="assets/vendor/lenis.min.js"></script>
+    <script src="firebase-client.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

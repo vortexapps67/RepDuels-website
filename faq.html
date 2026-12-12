@@ -1,226 +1,52 @@
 <!doctype html>
-<html lang="en" class="intro">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#FAFAFA" />
     <title>FAQ — RepDuels</title>
-    <meta name="description" content="Answers about RepDuels duels, form tracking, accounts, billing, and data." />
-    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <meta name="description" content="Frequently asked questions about RepDuels: duels, form verification, pricing, privacy, and more." />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
-    <div class="grain" aria-hidden="true"></div>
     <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
-      <div class="preloader-inner">
-        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
-        <div class="preloader-name">REP<span>DUELS</span></div>
-        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
-        <div class="preloader-track"><span id="preloaderFill"></span></div>
-        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
-      </div>
+      <div class="preloader-inner"><img src="assets/mark-light.png" alt="" class="preloader-mark" /><div class="preloader-name">REP<span>DUELS</span></div><div class="preloader-meta">PUSHUP DUELS / SEASON 01</div><div class="preloader-track"><span id="preloaderFill"></span></div><div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div></div>
       <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
     </div>
 
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
-        <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
-      </div>
-    </div>
-    <header class="site-header">
-      <div class="container nav-inner">
-        <a class="brand" href="index.html" aria-label="RepDuels home">
-          <img src="assets/mark-light.png" alt="" class="brand-mark" />
-          <span class="brand-name">REP<span>DUELS</span></span>
-        </a>
-        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-          <a href="index.html" class="">Home</a>
-          <a href="how-it-works.html" class="">How it works</a>
-          <a href="features.html" class="">Features</a>
-          <a href="leaderboard.html" class="">Leaderboard</a>
-          <a href="pricing.html" class="">Pricing</a>
-          <a href="faq.html" class="active" aria-current="page">FAQ</a>
-        </nav>
-        <div class="nav-actions">
-          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
-          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
-            <span></span><span></span>
-          </button>
-        </div>
-      </div>
-    </header>
+    <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span><span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span></div></div>
+
+    <header class="site-header" id="siteHeader"><div class="container nav-inner"><a class="brand" href="index.html" aria-label="RepDuels home"><img src="assets/mark-dark.png" alt="" class="brand-mark" /><span class="brand-name">REP<span>DUELS</span></span></a><nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="features.html">Features</a><a href="leaderboard.html">Leaderboard</a><a href="pricing.html">Pricing</a><a href="faq.html" class="active" aria-current="page">FAQ</a></nav><div class="nav-actions"><a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true" class="icon">↗</span></a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header>
 
     <main id="main">
-    <section class="page-hero">
-      <div class="container page-hero-inner">
-        <div class="page-hero-copy rise">
-          <div class="section-label">§ 01 / FAQ</div>
-          <h1 class="page-title">Questions,<br>answered.</h1>
-          <p class="lede wide">The things people actually ask before their first duel. If yours isn't here, write to us.</p>
-          <div class="hero-meta"><span>DUELS</span><span>FORM &amp; COUNTING</span><span>ACCOUNT &amp; BILLING</span></div>
-        </div>
+      <section class="page-hero"><div class="container page-hero-inner"><div class="page-hero-copy rise"><div class="section-label">§ 01 / FAQ</div><h1 class="page-title">Questions?<br>We've got answers.</h1><p class="lede wide">The boring but necessary stuff. If you don't see your question here, <a href="mailto:hello@repduels.app">email us</a>.</p></div><aside class="page-aside rise" aria-label="Page summary"><div class="page-aside-top"><span>FILE / 05</span><span class="dot" aria-hidden="true"></span></div><div class="page-aside-index" aria-hidden="true">05</div><dl class="page-aside-stats"><div><dt>CATEGORIES</dt><dd>6</dd></div><div><dt>QUESTIONS</dt><dd>24</dd></div><div><dt>LAST UPDATED</dt><dd>DEC 2026</dd></div></dl><p class="page-aside-note">Can't find what you need? Drop us a line at hello@repduels.app</p></aside></div></section>
 
-        <aside class="page-aside rise" aria-label="Page summary">
-          <div class="page-aside-top"><span>FILE / 05</span><span class="dot" aria-hidden="true"></span></div>
-          <div class="page-aside-index" aria-hidden="true">05</div>
-          <dl class="page-aside-stats">
-            <div><dt>CATEGORIES</dt><dd>04</dd></div>
-            <div><dt>ANSWERS</dt><dd>14</dd></div>
-            <div><dt>REPLY</dt><dd><1 DAY</dd></div>
-          </dl>
-          <p class="page-aside-note">A human answers every email. Usually before the next duel.</p>
-        </aside>
+      <section class="section"><div class="container"><div class="faq-group rise"><h2 class="headline headline-3">Getting Started</h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">How do I get access to the beta?</button><div class="faq-a"><p>Join the waitlist at <a href="app.html">app.html</a>. We're rolling out invites in waves — Wave 03 is currently open. You'll get a single email when your spot opens with a TestFlight (iOS) or Play Store (Android) link.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What devices are supported?</button><div class="faq-a"><p>iOS 16+ (iPhone 8 and newer) and Android 12+ (API 31+). You need a front-facing camera and enough processing power for on-device pose estimation (~200 MB free space).</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Is it really free to start?</button><div class="faq-a"><p>Yes. The Free tier gives you 3 duels per week, friend challenges, and weekly leaderboard access. No credit card required. Upgrade to Pro or Elite anytime for unlimited duels, form verification, and global boards.</p></div></div></div></div></section>
 
-      </div>
-    </section>
+      <section class="section"><div class="container"><div class="faq-group rise"><h2 class="headline headline-3">How Duels Work</h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">Can I duel a friend who doesn't have the app?</button><div class="faq-a"><p>Yes. Send them a challenge link — they can join as a guest in the browser (mobile only) or install the app. Guest reps don't count toward their permanent stats until they create an account.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What happens if my camera loses frame mid-duel?</button><div class="faq-a"><p>The clock pauses automatically for both athletes. You'll see a "CAMERA OFF" overlay. Re-position your phone, get back in frame, and the duel resumes from the same rep count and time remaining.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">How are reps verified?</button><div class="faq-a"><p>On-device AI (MediaPipe Pose) checks three things every frame: 1) Depth — elbow angle breaks 90°. 2) Lockout — arms straighten past 160°. 3) Body line — hips stay within 15° of the shoulder-ankle line. All three must be true for a rep to tick. Flagged reps show instantly on both screens.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What if we disagree on a rep?</button><div class="faq-a"><p>The AI is the referee. Its call is final during the duel. Afterward, you can review flagged reps in your log. If you believe there was a systematic error (e.g., lighting issue), you can flag the duel for review from the match history screen.</p></div></div></div></div></section>
 
-    <section class="section">
-      <div class="container faq-layout rise">
-        <div class="faq-group">
-          <h2>Duels</h2>
-          <div class="faq-item open">
-            <button class="faq-q" aria-expanded="true">How long is a duel?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Setup takes about a minute. The default clock is 90 seconds, and most duels finish in under three minutes including the countdown and result screen.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Can I duel someone in another city?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Yes. Duels are simultaneous but not in-person — both of you see the other's live count. If you're in the same room, split-screen mode puts both counts on one device.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">What happens if we tie?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Higher clean-rep percentage wins a tie. If that's identical too, the app offers a rematch. No coin flips.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Can I rematch the same person?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Yes, immediately. Rematches keep the previous score on screen so you can see what changed.</p></div>
-          </div>
-        </div>
+      <section class="section paper-dark"><div class="container"><div class="faq-group rise"><h2 class="headline headline-3">Pricing & Billing</h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">Can I switch between monthly and yearly billing?</button><div class="faq-a"><p>Yes, anytime. Yearly plans save ~25% and are billed once. If you switch mid-cycle, the change takes effect at your next renewal. No prorated refunds, but you keep access until the period ends.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What payment methods do you accept?</button><div class="faq-a"><p>UPI, credit/debit cards (Visa, Mastercard, RuPay), and Net Banking for India. International users: Stripe (cards, Apple Pay, Google Pay). All payments processed by Stripe — we never see your card details.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What's the Duel Pass (Lifetime)?</button><div class="faq-a"><p>A one-time purchase (₹2,499) that unlocks all Pro features forever — including future Elite features. You also get a "Founding Dueller" profile halo and badge. Limited to the first 500 buyers.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">How do I cancel my subscription?</button><div class="faq-a"><p>Two taps: Settings → Subscription → Cancel. Your access continues until the end of the billing period. Your reps, history, and streak are never deleted — they stay with your account forever.</p></div></div></div></div></section>
 
-        <div class="faq-group">
-          <h2>Form & counting</h2>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">How does form verification work?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Your camera tracks depth, elbow lockout, and hip position on-device. A rep only ticks when all three pass. Failures are flagged in the rep log with a timestamp.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Do I need internet during a duel?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>No. Counting and verification run locally. Results sync with their original timestamps once you're back online.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">What if my camera is bad?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>The app checks framing before the countdown and asks you to adjust. If it can't see enough to verify form, it won't claim the reps are verified — you can still duel in manual mode on the free tier.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Which pushup variations count?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Standard and wide-grip pushups are supported right now. Diamond, decline, and clap variations are on the roadmap.</p></div>
-          </div>
-        </div>
+      <section class="section"><div class="container"><div class="faq-group rise"><h2 class="headline headline-3">Privacy & Data</h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">Does RepDuels record or upload my video?</button><div class="faq-a"><p>No. Form tracking runs entirely on your phone using MediaPipe. Video frames never leave your device. During a live duel, only the verified rep count (a number) syncs peer-to-peer over WebRTC. No video, no pose landmarks, no biometric data ever hits our servers.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What data do you collect?</button><div class="faq-a"><p>Account info (email, display name), duel results (verified counts, timestamps, flags, Elo changes), and optional profile photo. We use Firebase Auth and Firestore. Analytics are opt-in (Elite tier). See our <a href="privacy.html">Privacy Policy</a> for the full list.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Can I delete my account and data?</button><div class="faq-a"><p>Yes. Settings → Account → Delete Account. This permanently removes your account, duel history, and all associated data within 30 days. You can also request a data export before deleting (CSV + JSON).</p></div></div></div></div></section>
 
-        <div class="faq-group">
-          <h2>Account & billing</h2>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Do I need any equipment?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>A phone and a bit of floor. No wearable, no mat, no gym membership.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">What happens when I cancel Pro?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>You keep your account, streaks, and history. At the end of the billing period you return to Free limits. Nothing is deleted.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Can I get my data out?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Yes. Annual Pro and Duel Pass include CSV export of your full duel history. On other tiers, email us and we'll send it over.</p></div>
-          </div>
-        </div>
+      <section class="section"><div class="container"><div class="faq-group rise"><h2 class="headline headline-3">Technical & Troubleshooting</h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">The app says "Form check unavailable" — why?</button><div class="faq-a"><p>Usually lighting or framing. Make sure: 1) Your face and shoulders are well-lit (no backlighting). 2) Camera is at floor level, ~1m away, angled slightly up. 3) No other people in frame. 4) Clean camera lens. Tap "Retry Calibration" in settings.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">My duel disconnected — what happens to the result?</button><div class="faq-a"><p>If a duel disconnects before completion, it's marked "incomplete" and doesn't affect Elo or streak. Both athletes keep any verified reps earned up to that point. You can rematch from the history screen.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Does it work offline?</button><div class="faq-a"><p>Yes. Form tracking and rep counting work 100% offline. Results queue locally and sync with original timestamps when you're back online. Matchmaking and live duels require a connection.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">I'm not getting push notifications for challenges.</button><div class="faq-a"><p>Check: 1) App notification permissions (iOS: Settings → RepDuels → Notifications; Android: Settings → Apps → RepDuels → Notifications). 2) In-app: Settings → Notifications → Match Invites enabled. 3) Battery optimization off for RepDuels (Android).</p></div></div></div></div></section>
 
-        <div class="faq-group">
-          <h2>Privacy &amp; access</h2>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Is my camera feed uploaded?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>No. Form verification runs on your device, so video stays on your phone and only verified rep counts and timestamps sync.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">Can friends duel without an account?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>Yes. Send a duel link and friends can join as guests. They only need an account if they want to save their stats and streak.</p></div>
-          </div>
-          <div class="faq-item">
-            <button class="faq-q" aria-expanded="false">What if I step out of frame mid-set?<span class="faq-icon"></span></button>
-            <div class="faq-a"><p>If either camera loses framing, the clock pauses until both athletes are back in view.</p></div>
-          </div>
-        </div>
-
-        <div class="faq-group faq-group-wide">
-          <h2>Still stuck?</h2>
-          <p class="faq-contact">Write to <a href="mailto:hello@repduels.app">hello@repduels.app</a>. A human answers, usually within a day.</p>
-          <a class="text-link" href="how-it-works.html">Read the duel rules instead <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </section>
-
+      <section class="section"><div class="container"><div class="faq-group rise"><h2 class="headline headline-3">Competitive & Rules</h2><div class="faq-list"><div class="faq-item"><button class="faq-q" aria-expanded="false">How is Elo calculated?</button><div class="faq-a"><p>Standard Elo with K=32 for new players (<10 duels), K=24 for established. Win/loss magnitude scales with opponent Elo difference. Beating a higher-rated opponent yields more Elo. Draws split the difference.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What counts as a "verified rep"?</button><div class="faq-a"><p>All three criteria met simultaneously: Depth (elbow < 90°), Lockout (elbow > 160°), Body line (hip angle within 15° of shoulder-ankle line). The AI checks this every frame — a rep only ticks when the full up-down-up cycle satisfies all three.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">Can I use a different push-up variation (diamond, wide, decline)?</button><div class="faq-a"><p>Standard push-ups only (hands shoulder-width, feet together). Variations change the biomechanics enough that the depth/lockout/body-line thresholds don't apply reliably. We may add variation-specific modes in future seasons.</p></div></div><div class="faq-item"><button class="faq-q" aria-expanded="false">What happens if someone cheats?</button><div class="faq-a"><p>Flagged reps are reviewed automatically (frame-drop, multi-person, timing-drift). Repeated flags trigger a manual review. Confirmed cheating results in: duel disqualification, Elo rollback, streak reset, and account flag. Repeat offenders are banned. Fair play is the whole point.</p></div></div></div></div></section>
     </main>
 
-    <section class="cta-band">
-      <div class="cta-marquee" aria-hidden="true">
-        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
-        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
-      </div>
-      <div class="container cta-inner">
-        <div class="section-label light">THE FLOOR IS STILL THERE</div>
-        <h2>Go use it.</h2>
-        <p>One duel takes about three minutes. You'll remember the score longer than that.</p>
-        <div class="cta-actions">
-          <a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
-          <a class="btn btn-line btn-lg" href="how-it-works.html">See a duel first</a>
-        </div>
-      </div>
-    </section>
+    <section class="cta-band"><div class="cta-marquee" aria-hidden="true"><span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span><span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span></div><div class="container cta-inner"><div class="section-label light">THE FLOOR IS STILL THERE</div><h2>Go use it.</h2><p>One duel takes about three minutes. You'll remember the score longer than that.</p><div class="cta-actions"><a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true" class="icon">↗</span></a><a class="btn btn-secondary btn-lg" href="how-it-works.html">See a duel first</a></div></div></section>
 
-    <footer class="site-footer">
-      <div class="container footer-top">
-        <div class="footer-brand">
-          <a class="brand" href="index.html" aria-label="RepDuels home">
-            <img src="assets/mark-light.png" alt="" class="brand-mark" />
-            <span class="brand-name">REP<span>DUELS</span></span>
-          </a>
-          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
-          <div class="socials" aria-label="Social links">
-            <a href="#" aria-label="X">X</a>
-            <a href="#" aria-label="Instagram">IG</a>
-            <a href="#" aria-label="TikTok">TT</a>
-            <a href="#" aria-label="YouTube">YT</a>
-          </div>
-        </div>
-        <div class="footer-col">
-          <span class="footer-head">The app</span>
-          <a href="how-it-works.html">How a duel works</a>
-          <a href="features.html">Features</a>
-          <a href="leaderboard.html">Leaderboard</a>
-          <a href="pricing.html">Pricing</a>
-        </div>
-        <div class="footer-col">
-          <span class="footer-head">Info</span>
-          <a href="faq.html">FAQ</a>
-          <a href="app.html">Download</a>
-          <a href="mailto:hello@repduels.app">Contact</a>
-          <a href="admin.html">Admin</a>
-        </div>
-        <div class="footer-col">
-          <span class="footer-head">Legal</span>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
-          <a href="#cookies" data-cookie-settings>Cookies</a>
-        </div>
-      </div>
-      <div class="container footer-bottom">
-        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
-        <span>Built for the last rep.</span>
-      </div>
-    </footer>
+    <footer class="site-footer"><div class="container footer-top"><div class="footer-brand"><a class="brand" href="index.html" aria-label="RepDuels home"><img src="assets/mark-dark.png" alt="" class="brand-mark" /><span class="brand-name">REP<span>DUELS</span></span></a><p>Pushups with a witness. A clock, a rival, and a count you can trust.</p><div class="socials" aria-label="Social links"><a href="#" aria-label="X">X</a><a href="#" aria-label="Instagram">IG</a><a href="#" aria-label="TikTok">TT</a><a href="#" aria-label="YouTube">YT</a></div></div><div class="footer-col"><span class="footer-head">The app</span><a href="how-it-works.html">How a duel works</a><a href="features.html">Features</a><a href="leaderboard.html">Leaderboard</a><a href="pricing.html">Pricing</a></div><div class="footer-col"><span class="footer-head">Info</span><a href="faq.html">FAQ</a><a href="app.html">Download</a><a href="mailto:hello@repduels.app">Contact</a></div><div class="footer-col"><span class="footer-head">Legal</span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="cookies.html">Cookies</a></div></div><div class="container footer-bottom"><span>© <span id="year">2026</span> RepDuels. All reps reserved.</span><span>Built for the last rep.</span></div></footer>
+
+    <nav class="mobile-dock" id="mobileDock" aria-label="Mobile quick navigation"></nav>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
     <script src="assets/vendor/lenis.min.js"></script>
+    <script src="firebase-client.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

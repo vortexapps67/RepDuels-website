@@ -1,4 +1,4 @@
-/* RepDuels — shared interactions */
+/* RepDuels — Clean Minimalist Interactions */
 (function () {
   "use strict";
 
@@ -6,7 +6,7 @@
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Lenis smooth scroll */
+  /* --- Lenis Smooth Scroll --- */
   let lenis = null;
   if (typeof Lenis !== "undefined" && !reduced) {
     lenis = new Lenis({
@@ -20,7 +20,7 @@
     });
   }
 
-  /* Ambient cursor glow */
+  /* --- Ambient Cursor Glow --- */
   if (window.matchMedia("(pointer: fine)").matches && !reduced) {
     window.addEventListener("pointermove", (event) => {
       document.body.style.setProperty("--mx", event.clientX + "px");
@@ -28,29 +28,35 @@
     }, { passive: true });
   }
 
-  /* Pinned duel sequence */
+  /* --- Scroll Progress & Header --- */
   const header = $(".site-header");
-  const duelSection = $(".duel-scroll");
-  const duelSteps = $$(".duel-step");
-  const duelCopy = $(".duel-copy");
-  const duelButtons = $$("[data-duel-jump]");
-  const duelLiveYou = $(".duel-live-you");
-  const duelLiveThem = $(".duel-live-them");
-  const duelTime = $(".duel-time");
-  const duelForm = $(".duel-form");
-  const arenaReps = $(".arena-reps");
-  const consoleStatus = $(".console-status");
-  const duelSticky = $(".duel-sticky");
-  const heroSection = $(".home-hero");
-  const heroVisual = $(".hero-visual");
-  const parallaxItems = $$("[data-parallax]");
-  let lastDuelStep = -1;
+  const progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  progressBar.id = "scrollProgress";
+  document.body.appendChild(progressBar);
 
-  /* Scroll-linked artwork */
+  function updateProgress() {
+    const current = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = (max > 0 ? (current / max) * 100 : 0) + "%";
+    document.documentElement.style.setProperty("--scroll", String(current));
+    if (header) header.classList.toggle("scrolled", current > 18);
+    updateParallax();
+    updateTrace(current);
+    updateSequence(current);
+  }
+
+  if (lenis) lenis.on("scroll", updateProgress);
+  else window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("resize", updateProgress);
+  updateProgress();
+
+  /* --- Parallax Elements --- */
+  const parallaxItems = $$("[data-parallax]");
   function updateParallax() {
     if (reduced || !parallaxItems.length) return;
     const half = window.innerHeight / 2;
-    parallaxItems.forEach((el) => {
+    parallaxItems.forEach(el => {
       const rect = el.getBoundingClientRect();
       const speed = parseFloat(el.dataset.parallax || "-0.04");
       const offset = (rect.top + rect.height / 2 - half) * speed;
@@ -58,12 +64,29 @@
     });
   }
 
+  /* --- Hero Trace Animation --- */
+  const heroSection = $(".home-hero");
+  const heroVisual = $(".hero-visual");
   function updateTrace(current) {
     if (reduced || !heroSection || !heroVisual) return;
     const distance = Math.max(1, heroSection.offsetHeight);
     const p = Math.min(1, Math.max(0, (current + window.innerHeight * 0.55) / distance));
     heroVisual.style.setProperty("--trace", p.toFixed(3));
   }
+
+  /* --- Duel Scroll Sequence --- */
+  const duelSection = $(".duel-scroll");
+  const duelSticky = $(".duel-sticky");
+  const duelSteps = $$(".duel-step");
+  const duelButtons = $$("[data-duel-jump]");
+  const duelCopy = $(".duel-copy");
+  const duelLiveYou = $(".duel-live-you");
+  const duelLiveThem = $(".duel-live-them");
+  const duelTime = $(".duel-time");
+  const duelForm = $(".duel-form");
+  const arenaReps = $(".arena-reps");
+  const consoleStatus = $(".console-status");
+  let lastDuelStep = -1;
 
   function sequenceEnabled() {
     return !reduced && duelSection && window.innerWidth > 980;
@@ -82,9 +105,7 @@
       duelSteps.forEach((el, i) => el.classList.toggle("active", i === step));
       duelButtons.forEach((el, i) => el.classList.toggle("active", i === step));
       if (duelCopy) duelCopy.dataset.step = String(step + 1).padStart(2, "0");
-      if (consoleStatus) {
-        consoleStatus.textContent = ["CONNECTING", "LOCKED IN", "COUNTING", "VERIFIED"][step];
-      }
+      if (consoleStatus) consoleStatus.textContent = ["CONNECTING", "LOCKED IN", "COUNTING", "VERIFIED"][step];
     }
 
     const you = Math.round(p * 42);
@@ -103,7 +124,7 @@
     }
   }
 
-  duelButtons.forEach((button) => {
+  duelButtons.forEach(button => {
     button.addEventListener("click", () => {
       if (!sequenceEnabled()) return;
       const index = Number(button.dataset.duelJump);
@@ -115,32 +136,8 @@
     });
   });
 
-  /* Scroll progress + parallax offset */
-  const progress = document.createElement("div");
-  progress.className = "scroll-progress";
-  document.body.appendChild(progress);
-
-  function updateProgress() {
-    const current = window.scrollY;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.width = (max > 0 ? (current / max) * 100 : 0) + "%";
-    document.documentElement.style.setProperty("--scroll", String(current));
-    if (header) header.classList.toggle("scrolled", current > 18);
-    updateSequence(current);
-    updateTrace(current);
-    updateParallax();
-  }
-
-  if (lenis) {
-    lenis.on("scroll", updateProgress);
-  } else {
-    window.addEventListener("scroll", updateProgress, { passive: true });
-  }
-  window.addEventListener("resize", updateProgress);
-  updateProgress();
-
-  /* Scroll-triggered entrances with stagger */
-  $$(".page-hero .rise, .home-hero .rise").forEach((el) => el.classList.add("in"));
+  /* --- Scroll-triggered Entrances --- */
+  $$(".page-hero .rise, .home-hero .rise").forEach(el => el.classList.add("in"));
 
   if (!reduced && "IntersectionObserver" in window) {
     const targets = Array.from(new Set($$(
@@ -150,17 +147,14 @@
       ".cta-inner > *, .price-teaser > div, .compare-table"
     )));
 
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.style.transitionDelay = entry.target.dataset.delay + "ms";
-          entry.target.classList.add("in");
-          obs.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.01, rootMargin: "0px 0px 40px 0px" }
-    );
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.style.transitionDelay = entry.target.dataset.delay + "ms";
+        entry.target.classList.add("in");
+        obs.unobserve(entry.target);
+      });
+    }, { threshold: 0.01, rootMargin: "0px 0px 40px 0px" });
 
     targets.forEach((el, i) => {
       if (el.classList.contains("in")) return;
@@ -169,15 +163,15 @@
       observer.observe(el);
     });
   } else {
-    $$(".rise").forEach((el) => el.classList.add("in"));
+    $$(".rise").forEach(el => el.classList.add("in"));
   }
 
-  /* Score count-up on the match card */
+  /* --- Score Count-up on Match Card --- */
   let countersStarted = false;
   function startCounters() {
     if (countersStarted || reduced) return;
     countersStarted = true;
-    $$(".fighter strong").forEach((el) => {
+    $$(".fighter strong").forEach(el => {
       const target = parseInt(el.textContent.trim(), 10);
       if (!Number.isFinite(target)) return;
       el.textContent = "0";
@@ -193,7 +187,7 @@
     });
   }
 
-  /* Preloader */
+  /* --- Preloader --- */
   const preloader = $("#preloader");
   if (preloader) {
     const clear = () => {
@@ -222,10 +216,7 @@
         if (pct) pct.textContent = String(value).padStart(2, "0");
         if (stripe) stripe.style.transform = "scaleX(" + value / 100 + ")";
 
-        if (p < 1) {
-          requestAnimationFrame(step);
-          return;
-        }
+        if (p < 1) { requestAnimationFrame(step); return; }
         clear();
         preloader.classList.add("done");
         setTimeout(() => preloader.remove(), 900);
@@ -238,169 +229,52 @@
     startCounters();
   }
 
-  /* Mobile menu */
+  /* --- Mobile Menu --- */
   const toggle = $("#menuToggle");
   const links = $("#navLinks");
-
   if (toggle && links) {
-    function closeMenu() {
-      links.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-    }
-
-    toggle.addEventListener("click", () => {
-      const open = links.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", String(open));
-    });
-
-    $$("#navLinks a").forEach((link) => link.addEventListener("click", closeMenu));
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 900) closeMenu();
-    });
+    function closeMenu() { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
+    toggle.addEventListener("click", () => { const open = links.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); });
+    $$("#navLinks a").forEach(link => link.addEventListener("click", closeMenu));
+    window.addEventListener("resize", () => { if (window.innerWidth > 900) closeMenu(); });
   }
 
-  /* Leaderboard tabs */
+  /* --- Leaderboard Tabs --- */
   const tabs = $$(".tab");
   if (tabs.length) {
     const rows = $$(".board-row");
     const select = (period) => {
-      tabs.forEach((tab) => {
-        const active = tab.dataset.tab === period;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-      rows.forEach((row) => { row.hidden = row.dataset.period !== period; });
+      tabs.forEach(tab => { const active = tab.dataset.tab === period; tab.classList.toggle("active", active); tab.setAttribute("aria-selected", String(active)); });
+      rows.forEach(row => { row.hidden = row.dataset.period !== period; });
     };
-    tabs.forEach((tab) => tab.addEventListener("click", () => select(tab.dataset.tab)));
+    tabs.forEach(tab => tab.addEventListener("click", () => select(tab.dataset.tab)));
     select("week");
   }
 
-  /* Pricing cycle */
+  /* --- Pricing Cycle --- */
   const billingButtons = $$(".billing-btn");
   if (billingButtons.length) {
-    billingButtons.forEach((button) => {
+    billingButtons.forEach(button => {
       button.addEventListener("click", () => {
         const cycle = button.dataset.cycle;
-        billingButtons.forEach((btn) => btn.classList.toggle("active", btn === button));
-        $$(".amount").forEach((amount) => {
-          if (amount.dataset[cycle] !== undefined) amount.textContent = amount.dataset[cycle];
-        });
-        $$(".price small").forEach((small) => {
-          if (small.classList.contains("period")) {
-            small.textContent = cycle === "annual" ? "/ mo, billed yearly" : "/ month";
-          }
-        });
+        billingButtons.forEach(btn => btn.classList.toggle("active", btn === button));
+        $$(".amount").forEach(amount => { if (amount.dataset[cycle] !== undefined) amount.textContent = amount.dataset[cycle]; });
+        $$(".price small").forEach(small => { if (small.classList.contains("period")) small.textContent = cycle === "annual" ? "/ mo, billed yearly" : "/ month"; });
       });
     });
   }
 
-  /* FAQ accordion — one section open at a time */
-  $$(".faq-q").forEach((question) => {
+  /* --- FAQ Accordion --- */
+  $$(".faq-q").forEach(question => {
     question.addEventListener("click", () => {
       const item = question.closest(".faq-item");
       const shouldOpen = !item.classList.contains("open");
-      $$(".faq-item").forEach((other) => {
-        other.classList.remove("open");
-        $(".faq-q", other).setAttribute("aria-expanded", "false");
-      });
-      if (shouldOpen) {
-        item.classList.add("open");
-        question.setAttribute("aria-expanded", "true");
-      }
+      $$(".faq-item").forEach(other => { other.classList.remove("open"); $(".faq-q", other).setAttribute("aria-expanded", "false"); });
+      if (shouldOpen) { item.classList.add("open"); question.setAttribute("aria-expanded", "true"); }
     });
   });
 
-  /* Invite form */
-  const form = $("#signupForm");
-  if (form) {
-    const input = $("#email");
-    const note = $("#formNote");
-    const original = note.textContent;
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (form.dataset.firebaseManaged === "true" || form.hasAttribute("data-firebase-form") || document.querySelector('script[src*="firebase-client"]')) {
-        return;
-      }
-      const value = input.value.trim();
-      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-      input.classList.toggle("invalid", !valid);
-      if (!valid) {
-        note.textContent = "That address doesn't look right. Mind checking it?";
-        note.classList.remove("success");
-        input.focus();
-        return;
-      }
-      note.textContent = "You're on the list. We'll find you a rival.";
-      note.classList.add("success");
-      form.reset();
-    });
-
-    input.addEventListener("input", () => {
-      input.classList.remove("invalid");
-      if (!note.classList.contains("success")) note.textContent = original;
-    });
-  }
-
-  /* Cookie consent banner */
-  const COOKIE_KEY = "repduels_cookie_consent";
-  function readCookieConsent() {
-    try { return localStorage.getItem(COOKIE_KEY); } catch (e) { return null; }
-  }
-  function saveCookieConsent(choice) {
-    try {
-      localStorage.setItem(COOKIE_KEY, JSON.stringify({
-        choice,
-        updatedAt: new Date().toISOString(),
-      }));
-    } catch (e) { /* storage blocked */ }
-  }
-  function showCookieBanner() {
-    let banner = $("#cookieBanner");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "cookieBanner";
-      banner.className = "cookie-banner";
-      banner.setAttribute("role", "dialog");
-      banner.setAttribute("aria-label", "Cookie preferences");
-      banner.innerHTML =
-        '<div class="cookie-banner-inner">' +
-          '<div class="cookie-banner-copy">' +
-            "<strong>Cookies &amp; local storage</strong>" +
-            '<p>RepDuels uses essential storage for your session and optional analytics to improve duel reliability. <a href="privacy.html">Read privacy policy</a>.</p>' +
-          "</div>" +
-          '<div class="cookie-banner-actions">' +
-            '<button type="button" class="cookie-btn cookie-btn-ghost" data-cookie-choice="essential">Essential only</button>' +
-            '<button type="button" class="cookie-btn cookie-btn-primary" data-cookie-choice="all">Accept all</button>' +
-          "</div>" +
-        "</div>";
-      document.body.appendChild(banner);
-      $$("[data-cookie-choice]", banner).forEach((btn) => {
-        btn.addEventListener("click", () => {
-          saveCookieConsent(btn.dataset.cookieChoice);
-          banner.hidden = true;
-        });
-      });
-    }
-    banner.hidden = false;
-  }
-
-  if (!readCookieConsent()) {
-    showCookieBanner();
-  }
-  $$("[data-cookie-settings]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      showCookieBanner();
-    });
-  });
-
-  /* Footer year */
-  const yearEl = $("#year");
-  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-})();
-
-  /* Mobile Navigation Dock */
+  /* --- Mobile Navigation Dock --- */
   (function initMobileDock() {
     if (document.getElementById("mobileDock")) return;
     const path = window.location.pathname.split("/").pop() || "index.html";
@@ -411,18 +285,192 @@
       { href: "pricing.html", label: "Pricing" },
       { href: "app.html", label: "App", accent: true },
     ];
-    const dock = document.createElement("nav");
-    dock.id = "mobileDock";
-    dock.className = "mobile-dock";
-    dock.setAttribute("aria-label", "Mobile quick navigation");
-    dock.innerHTML = items
-      .map((item) => {
-        const isActive = path === item.href || (path === "" && item.href === "index.html");
-        const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""]
-          .filter(Boolean)
-          .join(" ");
-        return `<a class="${cls}" href="${item.href}"><span>${item.label}</span></a>`;
-      })
-      .join("");
-    document.body.appendChild(dock);
+    const dock = document.getElementById("mobileDock");
+    if (!dock) return;
+    dock.innerHTML = items.map(item => {
+      const isActive = path === item.href || (path === "" && item.href === "index.html");
+      const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent : ""].filter(Boolean).join(" ");
+      return `<a class="${cls}" href="${item.href}"><span>${item.label}</span></a>`;
+    }).join("");
   })();
+
+  /* --- Auth Modal & User State --- */
+  let currentUser = null;
+
+  const authModal = $("#authModal");
+  const authBackdrop = $("#authBackdrop");
+  const authModalClose = $("#authModalClose");
+  const authTabs = $$(".auth-tab");
+  const signinForm = $("#signinForm");
+  const signupForm = $("#signupForm");
+  const switchToSignup = $("#switchToSignup");
+  const googleSignIn = $("#googleSignIn");
+  const forgotPasswordLink = $("#forgotPasswordLink");
+
+  // Toast system
+  const toastContainer = $("#toastContainer");
+  function showToast(message, type = "default") {
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+    toastContainer.appendChild(toast);
+    setTimeout(() => { toast.style.animation = "slideIn 0.3s ease-out reverse"; setTimeout(() => toast.remove(), 300); }, 4000);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function openAuthModal(tab = "signin") {
+    authModal.hidden = false;
+    authBackdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    setTimeout(() => { authModal.classList.add("open"); authBackdrop.classList.add("open"); }, 10);
+    switchAuthTab(tab);
+  }
+
+  function closeAuthModal() {
+    authModal.classList.remove("open");
+    authBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+    setTimeout(() => { authModal.hidden = true; authBackdrop.hidden = true; }, 300);
+    signinForm.reset();
+    signupForm.reset();
+    $$(".form-input").forEach(el => el.classList.remove("error"));
+  }
+
+  function switchAuthTab(tab) {
+    authTabs.forEach(t => { const active = t.dataset.tab === tab; t.classList.toggle("active", active); t.setAttribute("aria-selected", String(active)); });
+    if (tab === "signin") { signinForm.hidden = false; signupForm.hidden = true; }
+    else { signinForm.hidden = true; signupForm.hidden = false; }
+  }
+
+  authTabs.forEach(tab => tab.addEventListener("click", () => switchAuthTab(tab.dataset.tab)));
+  authModalClose?.addEventListener("click", closeAuthModal);
+  authBackdrop?.addEventListener("click", closeAuthModal);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !authModal.hidden) closeAuthModal(); });
+
+  switchToSignup?.addEventListener("click", e => { e.preventDefault(); switchAuthTab("signup"); });
+
+  // Handle auth forms
+  async function handleSignIn(e) {
+    e.preventDefault();
+    const btn = signinForm.querySelector('button[type="submit"]');
+    const email = $("#signinEmail").value.trim();
+    const password = $("#signinPassword").value;
+    if (!email || !password) return;
+
+    btn.classList.add("loading");
+    try {
+      const { signInUser } = await import("./firebase-client.js");
+      await signInUser(email, password);
+      closeAuthModal();
+      showToast("Welcome back!", "success");
+    } catch (err) {
+      showToast(err.message || "Sign in failed", "error");
+    } finally {
+      btn.classList.remove("loading");
+    }
+  }
+
+  async function handleSignUp(e) {
+    e.preventDefault();
+    const btn = signupForm.querySelector('button[type="submit"]');
+    const displayName = $("#signupDisplayName").value.trim();
+    const email = $("#signupEmail").value.trim();
+    const password = $("#signupPassword").value;
+    if (!displayName || !email || !password) return;
+
+    btn.classList.add("loading");
+    try {
+      const { signUpUser } = await import("./firebase-client.js");
+      await signUpUser(email, password, displayName);
+      closeAuthModal();
+      showToast("Account created! Welcome to RepDuels.", "success");
+    } catch (err) {
+      showToast(err.message || "Sign up failed", "error");
+    } finally {
+      btn.classList.remove("loading");
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    const btn = googleSignIn;
+    btn.classList.add("loading");
+    try {
+      const { signInWithGoogle } = await import("./firebase-client.js");
+      await signInWithGoogle();
+      closeAuthModal();
+      showToast("Signed in with Google!", "success");
+    } catch (err) {
+      showToast(err.message || "Google sign in failed", "error");
+    } finally {
+      btn.classList.remove("loading");
+    }
+  }
+
+  async function handleForgotPassword(e) {
+    e.preventDefault();
+    const email = $("#signinEmail").value.trim();
+    if (!email) { showToast("Enter your email first", "warning"); return; }
+    try {
+      const { sendPasswordReset } = await import("./firebase-client.js");
+      await sendPasswordReset(email);
+      showToast("Password reset email sent!", "success");
+    } catch (err) { showToast(err.message || "Failed to send reset email", "error"); }
+  }
+
+  signinForm?.addEventListener("submit", handleSignIn);
+  signupForm?.addEventListener("submit", handleSignUp);
+  googleSignIn?.addEventListener("click", handleGoogleSignIn);
+  forgotPasswordLink?.addEventListener("click", handleForgotPassword);
+
+  // Listen for auth state changes
+  if (typeof onAuthStateChange === "function") {
+    onAuthStateChange(user => {
+      currentUser = user;
+      updateUIForAuth(user);
+    });
+  } else {
+    // Fallback: check stored session
+    const { getCurrentUser } = await import("./firebase-client.js").catch(() => ({ getCurrentUser: () => null }));
+    const user = getCurrentUser();
+    if (user) updateUIForAuth(user);
+  }
+
+  function updateUIForAuth(user) {
+    const dashboard = $("#userDashboard");
+    const userDisplayName = $("#userDisplayName");
+    const userStreak = $("#userStreak");
+    const userTotalReps = $("#userTotalReps");
+    const userElo = $("#userElo");
+
+    if (user) {
+      if (dashboard) dashboard.hidden = false;
+      if (userDisplayName) userDisplayName.textContent = user.displayName || "Athlete";
+      // In a real app, fetch user stats from Firestore
+      if (userStreak) userStreak.textContent = "7";
+      if (userTotalReps) userTotalReps.textContent = "342";
+      if (userElo) userElo.textContent = "1,247";
+    } else {
+      if (dashboard) dashboard.hidden = true;
+    }
+  }
+
+  // Expose openAuthModal globally for CTA buttons
+  window.openAuthModal = openAuthModal;
+
+  // Add auth triggers to CTA buttons
+  $$('a[href="app.html"]').forEach(link => {
+    link.addEventListener("click", e => {
+      if (!currentUser) {
+        e.preventDefault();
+        openAuthModal("signup");
+      }
+    });
+  });
+
+  // Footer year
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+})();

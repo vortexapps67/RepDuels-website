@@ -11,10 +11,12 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const [statsRes, leaderboardRes, pricingRes] = await Promise.allSettled([
+    const [statsRes, leaderboardRes, pricingRes, annRes, controlsRes] = await Promise.allSettled([
       rtdbFetch("stats"),
       rtdbFetch("leaderboard"),
       rtdbFetch("pricing"),
+      rtdbFetch("announcement"),
+      rtdbFetch("controls"),
     ]);
 
     return sendJson(res, 200, {
@@ -22,6 +24,8 @@ module.exports = async (req, res) => {
       stats: statsRes.status === "fulfilled" ? statsRes.value : null,
       leaderboard: leaderboardRes.status === "fulfilled" ? leaderboardRes.value : null,
       pricing: pricingRes.status === "fulfilled" ? pricingRes.value : null,
+      announcement: annRes.status === "fulfilled" ? annRes.value : null,
+      controls: controlsRes.status === "fulfilled" ? controlsRes.value : null,
     });
   } catch (err) {
     return sendJson(res, err.statusCode || 500, {

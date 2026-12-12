@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FONT_LINK = (
     '<link rel="preconnect" href="https://fonts.googleapis.com" />\n'
     '    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />\n'
-    '    <link href="https://fonts.googleapis.com/css2?family=Anton&'
+    '    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&'
     'family=IBM+Plex+Mono:wght@400;500;600&'
-    'family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />'
+    'family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />'
 )
 
 NAV_ITEMS = [
@@ -31,10 +31,10 @@ def head(title, description):
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#070a0f" />
+    <meta name="theme-color" content="#f3efe6" />
     <title>{title} — RepDuels</title>
     <meta name="description" content="{description}" />
-    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
     {FONT_LINK}
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -70,7 +70,7 @@ def nav(active):
     <header class="site-header">
       <div class="container nav-inner">
         <a class="brand" href="index.html" aria-label="RepDuels home">
-          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <img src="assets/mark-dark.png" alt="" class="brand-mark" />
           <span class="brand-name">REP<span>DUELS</span></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Main navigation">
@@ -111,7 +111,7 @@ FOOTER = """
       <div class="container footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="RepDuels home">
-            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" />
             <span class="brand-name">REP<span>DUELS</span></span>
           </a>
           <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
@@ -211,7 +211,7 @@ PAGES["index.html"] = {
     "desc": "RepDuels turns pushups into live 1v1 duels. Real rivals, verified reps, and a scoreboard that keeps score.",
     "body": f"""
     <section class="page-hero home-hero">
-      <div class="hero-bg-word" aria-hidden="true">REP</div>
+      <div class="hero-bg-word" data-parallax="-0.06" aria-hidden="true">REP</div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="eyebrow"><i></i> PUSHUP DUELS / SEASON 01</div>
@@ -230,7 +230,14 @@ PAGES["index.html"] = {
           </div>
         </div>
         <div class="hero-visual">
-          <div class="hero-gridlines" aria-hidden="true"></div>
+          <div class="hero-gridlines" data-parallax="-0.035" aria-hidden="true"></div>
+          <svg class="hero-trace" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true">
+            <path class="trace-line trace-ghost" pathLength="100" d="M20,470 C110,440 150,350 245,325 S385,255 430,165 S545,105 585,35" />
+            <path class="trace-line trace-main" pathLength="100" d="M20,470 C110,440 150,350 245,325 S385,255 430,165 S545,105 585,35" />
+            <circle class="trace-node n1" cx="245" cy="325" r="4" />
+            <circle class="trace-node n2" cx="430" cy="165" r="4" />
+            <circle class="trace-node n3" cx="585" cy="35" r="4" />
+          </svg>
           <div class="orbit orbit-one" aria-hidden="true"></div>
           <div class="orbit orbit-two" aria-hidden="true"></div>
           <div class="orbit orbit-three" aria-hidden="true"></div>
@@ -270,6 +277,14 @@ PAGES["index.html"] = {
             <span class="duel-scroll-status">SCROLL TO ADVANCE <b>↓</b></span>
           </div>
           <div class="duel-track" aria-hidden="true"><span></span></div>
+          <svg class="duel-thread" viewBox="0 0 140 520" preserveAspectRatio="none" aria-hidden="true">
+            <path class="thread-line" pathLength="100" d="M70,10 C18,110 122,180 70,270 S18,410 70,510" />
+            <circle class="thread-node" cx="70" cy="10" r="4" />
+            <circle class="thread-node" cx="70" cy="183" r="4" />
+            <circle class="thread-node" cx="70" cy="356" r="4" />
+            <circle class="thread-node" cx="70" cy="510" r="4" />
+            <circle class="thread-cursor" cx="70" cy="10" r="6" />
+          </svg>
           <div class="duel-layout">
             <div class="duel-copy">
               <article class="duel-step active" data-duel-step="0">
@@ -345,7 +360,7 @@ PAGES["index.html"] = {
     </section>
 
     <section class="section paper-dark">
-      <div class="section-index" aria-hidden="true">02</div>
+      <div class="section-index" data-parallax="-0.045" aria-hidden="true">02</div>
       <div class="container">
         <div class="rise">
           <div class="section-label light">§ 02 / THE LOOP</div>
@@ -402,8 +417,8 @@ PAGES["index.html"] = {
           <svg class="chart-svg" viewBox="0 0 760 230" preserveAspectRatio="none" role="img" aria-label="Rep lead over 90 seconds, You 42 versus Marcus 38">
             <defs>
               <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#ff4d1f" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#ff4d1f" stop-opacity="0" />
+                <stop offset="0%" stop-color="#e46545" stop-opacity="0.24" />
+                <stop offset="100%" stop-color="#e46545" stop-opacity="0" />
               </linearGradient>
             </defs>
             <g class="chart-grid">
@@ -450,9 +465,9 @@ PAGES["index.html"] = {
           <a class="text-link" href="pricing.html">See plans <span aria-hidden="true">→</span></a>
         </div>
         <div class="price-teaser rise">
-          <div class="price-teaser-item"><span class="tag">FREE</span><strong>$0</strong><p>3 duels a week. Friends only.</p></div>
-          <div class="price-teaser-item marked"><span class="tag">PRO</span><strong>$8<small>/mo</small></strong><p>Unlimited duels, form check, global board.</p></div>
-          <div class="price-teaser-item"><span class="tag">ELITE</span><strong>$19<small>/mo</small></strong><p>Tournaments and a human review of your form.</p></div>
+          <div class="price-teaser-item"><span class="tag">FREE</span><strong>₹0</strong><p>3 duels a week. Friends only.</p></div>
+          <div class="price-teaser-item marked"><span class="tag">PRO</span><strong>₹19<small>/wk</small></strong><p>Unlimited duels, form check, global board.</p></div>
+          <div class="price-teaser-item"><span class="tag">ELITE</span><strong>₹49<small>/wk</small></strong><p>Tournaments and a human review of your form.</p></div>
         </div>
       </div>
     </section>
@@ -518,7 +533,7 @@ PAGES["how-it-works.html"] = {
     </section>
 
     <section class="section paper-dark">
-      <div class="section-index" aria-hidden="true">03</div>
+      <div class="section-index" data-parallax="-0.045" aria-hidden="true">03</div>
       <div class="container rules-layout rise">
         <div>
           <div class="section-label light">§ 03 / THE RULES</div>
@@ -622,7 +637,7 @@ PAGES["features.html"] = {
     </section>
 
     <section class="section paper-dark">
-      <div class="section-index" aria-hidden="true">03</div>
+      <div class="section-index" data-parallax="-0.045" aria-hidden="true">03</div>
       <div class="container split-intro rise">
         <div>
           <div class="section-label light">§ 03 / THE DETAIL THAT MATTERS</div>
@@ -709,7 +724,7 @@ PAGES["leaderboard.html"] = {
     </section>
 
     <section class="section paper-dark">
-      <div class="section-index" aria-hidden="true">02</div>
+      <div class="section-index" data-parallax="-0.045" aria-hidden="true">02</div>
       <div class="container split-intro rise">
         <div>
           <div class="section-label light">§ 02 / HOW RANK WORKS</div>
@@ -744,7 +759,7 @@ PAGES["pricing.html"] = {
             <button class="billing-btn" data-cycle="annual">Yearly <span class="save-badge">−25%</span></button>
           </div>
         </div>
-{page_aside("04", [("FREE", "$0"), ("PRO", "$8/mo"), ("ELITE", "$19/mo")], "Yearly plans are billed once. Your account, reps, and history stay yours forever.")}
+{page_aside("04", [("FREE", "₹0"), ("PRO", "₹19/wk"), ("ELITE", "₹49/wk")], "Yearly plans are billed once. Your account, reps, and history stay yours forever.")}
       </div>
     </section>
 
@@ -757,7 +772,7 @@ PAGES["pricing.html"] = {
           <article class="price-card">
             <span class="price-tag">FREE</span>
             <p class="price-for">For trying it out.</p>
-            <div class="price"><span class="currency">$</span><strong class="amount" data-monthly="0" data-annual="0">0</strong><small>/ forever</small></div>
+            <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="0" data-annual="0">0</strong><small>/ forever</small></div>
             <a class="btn btn-line btn-block" href="app.html">Start free <span aria-hidden="true">↗</span></a>
             <ul>
               <li>3 duels per week</li>
@@ -771,7 +786,7 @@ PAGES["pricing.html"] = {
             <div class="featured-badge">MOST PICKED</div>
             <span class="price-tag">PRO</span>
             <p class="price-for">For showing up regularly.</p>
-            <div class="price"><span class="currency">$</span><strong class="amount" data-monthly="8" data-annual="6">8</strong><small class="period">/ month</small></div>
+            <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="499" data-annual="374">19</strong><small class="period">/ week</small></div>
             <a class="btn btn-primary btn-block" href="app.html">Get Pro <span aria-hidden="true">↗</span></a>
             <ul>
               <li>Unlimited duels</li>
@@ -785,7 +800,7 @@ PAGES["pricing.html"] = {
           <article class="price-card">
             <span class="price-tag">ELITE</span>
             <p class="price-for">For treating it like a sport.</p>
-            <div class="price"><span class="currency">$</span><strong class="amount" data-monthly="19" data-annual="14">19</strong><small class="period">/ month</small></div>
+            <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="999" data-annual="749">49</strong><small class="period">/ week</small></div>
             <a class="btn btn-line btn-block" href="app.html">Get Elite <span aria-hidden="true">↗</span></a>
             <ul>
               <li>Everything in Pro</li>
@@ -954,7 +969,7 @@ PAGES["app.html"] = {
     </section>
 
     <section class="section paper-dark">
-      <div class="section-index" aria-hidden="true">03</div>
+      <div class="section-index" data-parallax="-0.045" aria-hidden="true">03</div>
       <div class="container split-intro rise">
         <div>
           <div class="section-label light">§ 03 / BEFORE YOU ASK</div>

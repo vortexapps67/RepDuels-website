@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" class="intro">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#FAFAFA" />
     <title>Terms of Service — RepDuels</title>
     <meta name="description" content="RepDuels Terms of Service: eligibility, fitness disclaimer, duel fair-play rules, INR plans, and cancellation." />
-    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <div class="grain" aria-hidden="true"></div>
@@ -31,10 +31,11 @@
         <span>SEASON 01 <i>✦</i> 48,920 REPS LOGGED <i>✦</i> NO HALF REPS <i>✦</i> NEW DUELS EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i> PUSHUP DUELS <i>✦</i>&nbsp;</span>
       </div>
     </div>
-    <header class="site-header">
+
+    <header class="site-header" id="siteHeader">
       <div class="container nav-inner">
         <a class="brand" href="index.html" aria-label="RepDuels home">
-          <img src="assets/mark-light.png" alt="" class="brand-mark" />
+          <img src="assets/mark-dark.png" alt="" class="brand-mark" />
           <span class="brand-name">REP<span>DUELS</span></span>
         </a>
         <nav class="nav-links" id="navLinks" aria-label="Main navigation">
@@ -46,9 +47,9 @@
           <a href="faq.html">FAQ</a>
         </nav>
         <div class="nav-actions">
-          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true" class="icon">↗</span></a>
           <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
-            <span></span><span></span>
+            <span></span><span></span><span></span>
           </button>
         </div>
       </div>
@@ -63,7 +64,6 @@
             <p class="lede wide">Effective December 8, 2026. The terms governing RepDuels accounts, fair play, INR plans, and safe participation.</p>
             <div class="hero-meta"><span>FAIR PLAY</span><span>INR BILLING</span><span>CANCEL ANYTIME</span></div>
           </div>
-
           <aside class="page-aside rise" aria-label="Document summary">
             <div class="page-aside-top"><span>LEGAL / 02</span><span class="dot" aria-hidden="true"></span></div>
             <div class="page-aside-index" aria-hidden="true">02</div>
@@ -81,19 +81,19 @@
         <div class="container">
           <article class="legal-doc rise">
             <section class="legal-section">
-              <h2>1. Eligibility &amp; fitness disclaimer</h2>
+              <h2 class="headline headline-3">1. Eligibility &amp; fitness disclaimer</h2>
               <p>You must be at least 16 years old (or have verifiable guardian consent where required) to use RepDuels. RepDuels is a fitness competition tool, not a medical service.</p>
               <p>Pushup duels involve physical exertion. Stop immediately if you feel pain, dizziness, or shortness of breath, and consult a physician before starting any new exercise routine.</p>
             </section>
 
             <section class="legal-section">
-              <h2>2. Duel fair play &amp; form verification</h2>
+              <h2 class="headline headline-3">2. Duel fair play &amp; form verification</h2>
               <p>All ranked duels are governed by automated on-device form checks for depth, elbow lockout, and body alignment. Attempting to spoof camera feeds, replay pre-recorded video, or manipulate rep counts is prohibited and may result in leaderboard removal or account suspension.</p>
               <p>Pre-duel stakes (such as extra loser reps) are friendly fitness challenges agreed between participants; RepDuels does not facilitate real-money wagering.</p>
             </section>
 
             <section class="legal-section">
-              <h2>3. INR plans, trials &amp; billing</h2>
+              <h2 class="headline headline-3">3. INR plans, trials &amp; billing</h2>
               <p>RepDuels offers five tiers billed in Indian Rupees (INR):</p>
               <ul>
                 <li><strong>Free Tier (₹0 / month):</strong> 3 live duels per day, standard matchmaking, public India &amp; global leaderboards, and basic stats.</li>
@@ -105,13 +105,13 @@
             </section>
 
             <section class="legal-section">
-              <h2>4. Cancellation &amp; refunds</h2>
+              <h2 class="headline headline-3">4. Cancellation &amp; refunds</h2>
               <p>You may cancel Monthly Pro or Annual Pro at any time before the next renewal date. When you cancel, you retain Pro access until the end of your current billing period and then return to Free Tier limits without losing your rep history.</p>
               <p>If you cancel Annual Pro within the 7-day free trial, you will not be charged. For billing issues, contact <a href="mailto:hello@repduels.app">hello@repduels.app</a>.</p>
             </section>
 
             <section class="legal-section">
-              <h2>5. Contact</h2>
+              <h2 class="headline headline-3">5. Contact</h2>
               <p>For support, legal notices, or account questions, reach us at <a href="mailto:hello@repduels.app">hello@repduels.app</a>.</p>
             </section>
           </article>
@@ -119,11 +119,27 @@
       </section>
     </main>
 
+    <section class="cta-band">
+      <div class="cta-marquee" aria-hidden="true">
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+        <span>PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · PUSHUP DUELS · </span>
+      </div>
+      <div class="container cta-inner">
+        <div class="section-label light">THE FLOOR IS STILL THERE</div>
+        <h2>Go use it.</h2>
+        <p>One duel takes about three minutes. You'll remember the score longer than that.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="app.html">Get RepDuels <span aria-hidden="true" class="icon">↗</span></a>
+          <a class="btn btn-secondary btn-lg" href="how-it-works.html">See a duel first</a>
+        </div>
+      </div>
+    </section>
+
     <footer class="site-footer">
       <div class="container footer-top">
         <div class="footer-brand">
           <a class="brand" href="index.html" aria-label="RepDuels home">
-            <img src="assets/mark-light.png" alt="" class="brand-mark" />
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" />
             <span class="brand-name">REP<span>DUELS</span></span>
           </a>
           <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
@@ -146,13 +162,12 @@
           <a href="faq.html">FAQ</a>
           <a href="app.html">Download</a>
           <a href="mailto:hello@repduels.app">Contact</a>
-          <a href="admin.html">Admin</a>
         </div>
         <div class="footer-col">
           <span class="footer-head">Legal</span>
           <a href="privacy.html">Privacy</a>
           <a href="terms.html">Terms</a>
-          <a href="#cookies" data-cookie-settings>Cookies</a>
+          <a href="cookies.html">Cookies</a>
         </div>
       </div>
       <div class="container footer-bottom">
@@ -161,7 +176,11 @@
       </div>
     </footer>
 
+    <nav class="mobile-dock" id="mobileDock" aria-label="Mobile quick navigation"></nav>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
     <script src="assets/vendor/lenis.min.js"></script>
+    <script src="firebase-client.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

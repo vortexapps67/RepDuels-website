@@ -1,327 +1,256 @@
 <!doctype html>
-<html lang="en" class="intro">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#12100d" />
+    <meta name="theme-color" content="#FAFAFA" />
     <title>Admin Console — RepDuels</title>
-    <meta name="description" content="RepDuels Firebase Realtime Database and Auth operations console." />
-    <link rel="icon" href="assets/mark-light.png" type="image/png" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="assets/mark-dark.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
-  <body class="admin-page">
-    <div class="grain" aria-hidden="true"></div>
-    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
-      <div class="preloader-inner">
-        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
-        <div class="preloader-name">REP<span>DUELS</span></div>
-        <div class="preloader-meta">PUSHUP DUELS / SEASON 01</div>
-        <div class="preloader-track"><span id="preloaderFill"></span></div>
-        <div class="preloader-foot"><span>LOADING THE ARENA</span><span id="preloaderPct">00</span></div>
-      </div>
-      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
-    </div>
-    <header class="site-header">
-      <div class="container nav-inner">
-        <a class="brand" href="index.html" aria-label="RepDuels home">
-          <img src="assets/mark-light.png" alt="" class="brand-mark" />
-          <span class="brand-name">REP<span>DUELS</span></span>
-        </a>
-        <nav class="nav-links" id="navLinks" aria-label="Main navigation">
-          <a href="index.html">Home</a>
-          <a href="how-it-works.html">How it works</a>
-          <a href="features.html">Features</a>
-          <a href="leaderboard.html">Leaderboard</a>
-          <a href="pricing.html">Pricing</a>
-          <a href="faq.html">FAQ</a>
-        </nav>
-        <div class="nav-actions">
-          <a class="btn btn-primary" href="app.html">Get RepDuels <span aria-hidden="true">↗</span></a>
-          <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
-            <span></span><span></span>
-          </button>
+  <body>
+    <div id="adminConsole" class="admin-console">
+      <!-- Login View -->
+      <div class="admin-login" id="adminLogin">
+        <div class="admin-login-card">
+          <div class="admin-login-header">
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" style="width:48px;height:48px;" />
+            <h1 class="display display-3">Admin Console</h1>
+            <p class="text-muted">RepDuels Season 01</p>
+          </div>
+          <form id="adminLoginForm" class="admin-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="adminEmail">Email</label>
+              <input class="form-input" id="adminEmail" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adminPassword">Password</label>
+              <input class="form-input" id="adminPassword" name="password" type="password" autocomplete="current-password" required />
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">
+              <span class="btn-text">Sign In</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+            <p class="admin-login-note">Access restricted to authorized emails in ADMIN_EMAILS.</p>
+          </form>
         </div>
       </div>
-    </header>
 
-    <main id="main" class="admin-shell">
-      <div class="container">
-        <div class="admin-bar">
-          <div class="admin-bar-inner">
-            <div>
-              <h1>Operations Console</h1>
-              <p class="admin-topbar-sub">Manage waitlist invites, season standings, INR pricing, and live RTDB config.</p>
-            </div>
-            <div class="admin-actions">
-              <span class="admin-status admin-badge" id="adminConnBadge" data-state="connecting" role="status">Connecting…</span>
-              <span class="admin-user" id="adminUserEmail" hidden></span>
-              <button class="btn btn-line admin-btn-sm" id="adminSignOutBtn" type="button" hidden>Sign out</button>
-            </div>
+      <!-- Dashboard View (hidden by default) -->
+      <div class="admin-dashboard" id="adminDashboard" hidden>
+        <header class="admin-header">
+          <div class="admin-header-left">
+            <img src="assets/mark-dark.png" alt="" class="brand-mark" style="width:36px;height:36px;" />
+            <span class="admin-title">RepDuels Admin</span>
+            <span class="admin-season">Season 01</span>
           </div>
-        </div>
-
-        <div class="admin-auth-wrap" id="adminAuthGate">
-          <section class="admin-auth-card" aria-labelledby="adminAuthHeading">
-            <div class="admin-auth-head">
-              <span class="admin-badge" data-state="offline">FIREBASE AUTH</span>
-              <h2 id="adminAuthHeading">Sign in to RepDuels Admin</h2>
-              <p>Authenticate with your Firebase operator account to read and write Realtime Database records.</p>
-            </div>
-            <form class="admin-auth-form" id="adminLoginForm" novalidate>
-              <div class="admin-field">
-                <label for="adminEmail">Operator email</label>
-                <input class="admin-input" id="adminEmail" name="email" type="email" autocomplete="email" placeholder="operator@repduels.app" required />
-              </div>
-              <div class="admin-field">
-                <label for="adminPassword">Password</label>
-                <input class="admin-input" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
-              </div>
-              <p class="admin-alert is-error" id="adminLoginError" role="alert" hidden></p>
-              <div class="admin-actions">
-                <button class="btn btn-primary" id="adminLoginBtn" type="submit">Sign in</button>
-              </div>
-            </form>
-          </section>
-        </div>
-
-        <section class="admin-console" id="adminConsole" hidden aria-label="Admin workspace">
-          <div class="admin-kpis">
-            <article class="admin-kpi">
-              <span class="admin-kpi-label">Waitlist signups</span>
-              <strong class="admin-kpi-value" id="kpiWaitlist">—</strong>
-            </article>
-            <article class="admin-kpi">
-              <span class="admin-kpi-label">Ranked athletes</span>
-              <strong class="admin-kpi-value" id="kpiAthletes">—</strong>
-            </article>
-            <article class="admin-kpi">
-              <span class="admin-kpi-label">Reps logged</span>
-              <strong class="admin-kpi-value" id="kpiReps">—</strong>
-            </article>
-            <article class="admin-kpi">
-              <span class="admin-kpi-label">Database status</span>
-              <strong class="admin-kpi-value" id="kpiDbStatus">Connecting</strong>
-            </article>
+          <div class="admin-header-right">
+            <span class="admin-user" id="adminUserEmail"></span>
+            <button class="btn btn-ghost" id="adminSignOut">Sign Out</button>
           </div>
+        </header>
 
-          <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-            <button class="admin-tab active" type="button" role="tab" aria-selected="true" aria-controls="tabWaitlist" data-admin-tab="waitlist">Waitlist</button>
-            <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="tabLeaderboard" data-admin-tab="leaderboard">Leaderboard</button>
-            <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="tabPricing" data-admin-tab="pricing">Pricing (INR)</button>
-            <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="tabSite" data-admin-tab="site">Site &amp; Seed</button>
-          </div>
+        <div class="admin-layout">
+          <nav class="admin-sidebar" aria-label="Admin navigation">
+            <ul class="admin-nav">
+              <li><button class="admin-nav-item active" data-view="overview"><span class="icon">📊</span> Overview</button></li>
+              <li><button class="admin-nav-item" data-view="waitlist"><span class="icon">📧</span> Waitlist</button></li>
+              <li><button class="admin-nav-item" data-view="leaderboard"><span class="icon">🏆</span> Leaderboard</button></li>
+              <li><button class="admin-nav-item" data-view="pricing"><span class="icon">💰</span> Pricing</button></li>
+              <li><button class="admin-nav-item" data-view="duels"><span class="icon">⚔️</span> Duels</button></li>
+              <li><button class="admin-nav-item" data-view="flags"><span class="icon">🚩</span> Flags</button></li>
+              <li><button class="admin-nav-item" data-view="announcement"><span class="icon">📢</span> Announcement</button></li>
+              <li><button class="admin-nav-item" data-view="controls"><span class="icon">⚙️</span> Controls</button></li>
+            </ul>
+          </nav>
 
-          <div class="admin-panel" id="tabWaitlist" role="tabpanel">
-            <div class="admin-toolbar">
-              <div class="admin-toolbar-filters">
-                <label class="sr-only" for="waitlistSearch">Search waitlist</label>
-                <input class="admin-input" id="waitlistSearch" type="search" placeholder="Search email or source…" />
-                <label class="sr-only" for="waitlistStatusFilter">Filter by status</label>
-                <select class="admin-select" id="waitlistStatusFilter">
-                  <option value="all">All statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="invited">Invited</option>
-                  <option value="active">Active</option>
-                </select>
-              </div>
-              <button class="btn btn-line admin-btn-sm" id="waitlistExportBtn" type="button">Export CSV</button>
-            </div>
-            <div class="admin-table-wrap">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>Email</th>
-                    <th>Source</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th class="admin-col-actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="waitlistTableBody">
-                  <tr><td colspan="5" class="admin-empty">Loading waitlist entries…</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="admin-panel" id="tabLeaderboard" role="tabpanel" hidden>
-            <div class="admin-toolbar">
-              <div class="admin-period-group" role="group" aria-label="Leaderboard period">
-                <button class="admin-period-btn active" type="button" data-period="week">This week</button>
-                <button class="admin-period-btn" type="button" data-period="all">All time</button>
+          <main class="admin-main">
+            <!-- Overview -->
+            <div class="admin-view" id="view-overview">
+              <div class="admin-view-header"><h2 class="headline headline-2">Overview</h2></div>
+              <div class="grid grid-4" style="margin-top:var(--space-6);" id="overviewStats"></div>
+              <div class="card card-padded" style="margin-top:var(--space-8);">
+                <h3 class="card-title">Quick Actions</h3>
+                <div style="display:flex;gap:var(--space-3);flex-wrap:wrap;margin-top:var(--space-4);">
+                  <button class="btn btn-primary" id="btnSeedData">Seed Default Data</button>
+                  <button class="btn btn-secondary" id="btnRefreshOverview">Refresh Data</button>
+                </div>
               </div>
             </div>
 
-            <form class="admin-card admin-lb-form" id="lbForm">
-              <input type="hidden" id="lbEditId" value="" />
-              <div class="admin-form-grid">
-                <div class="admin-field">
-                  <label for="lbInitials">Initials</label>
-                  <input id="lbInitials" type="text" maxlength="3" placeholder="AR" required />
-                </div>
-                <div class="admin-field">
-                  <label for="lbName">Athlete name</label>
-                  <input id="lbName" type="text" placeholder="Alex Rivera" required />
-                </div>
-                <div class="admin-field">
-                  <label for="lbCity">City</label>
-                  <input id="lbCity" type="text" placeholder="BENGALURU" required />
-                </div>
-                <div class="admin-field">
-                  <label for="lbWinPct">Win %</label>
-                  <input id="lbWinPct" type="number" min="0" max="100" placeholder="92" required />
-                </div>
-                <div class="admin-field">
-                  <label for="lbStreak">Streak</label>
-                  <input id="lbStreak" type="number" min="0" placeholder="14" required />
-                </div>
-                <div class="admin-field">
-                  <label for="lbReps">Verified reps</label>
-                  <input id="lbReps" type="number" min="0" placeholder="1284" required />
+            <!-- Waitlist -->
+            <div class="admin-view" id="view-waitlist" hidden>
+              <div class="admin-view-header">
+                <h2 class="headline headline-2">Waitlist</h2>
+                <div style="display:flex;gap:var(--space-3);">
+                  <input type="email" class="form-input" id="waitlistQuickAddEmail" placeholder="Add email manually" style="max-width:280px;" />
+                  <button class="btn btn-primary" id="btnWaitlistQuickAdd">Add</button>
+                  <button class="btn btn-secondary" id="btnWaitlistBulkInvite">Bulk Invite Pending</button>
+                  <button class="btn btn-secondary" id="btnRefreshWaitlist">Refresh</button>
                 </div>
               </div>
-              <div class="admin-form-actions">
-                <button class="btn btn-primary admin-btn-sm" id="lbSubmitBtn" type="submit">Add athlete</button>
-                <button class="btn btn-line admin-btn-sm" id="lbCancelBtn" type="button" hidden>Cancel edit</button>
+              <div class="table-wrap">
+                <table class="compare-table">
+                  <thead><tr><th>Email</th><th>Source</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+                  <tbody id="waitlistTable"></tbody>
+                </table>
               </div>
-            </form>
-
-            <div class="admin-table-wrap">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Athlete</th>
-                    <th>City</th>
-                    <th>Win %</th>
-                    <th>Streak</th>
-                    <th>Reps</th>
-                    <th class="admin-col-actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="lbTableBody">
-                  <tr><td colspan="7" class="admin-empty">Loading leaderboard entries…</td></tr>
-                </tbody>
-              </table>
             </div>
-          </div>
 
-          <div class="admin-panel" id="tabPricing" role="tabpanel" hidden>
-            <div class="admin-pricing-grid" id="pricingEditorGrid">
-              <p class="admin-empty">Loading INR pricing tiers…</p>
+            <!-- Leaderboard -->
+            <div class="admin-view" id="view-leaderboard" hidden>
+              <div class="admin-view-header">
+                <h2 class="headline headline-2">Leaderboard</h2>
+                <div style="display:flex;gap:var(--space-3);">
+                  <select class="form-input" id="leaderboardPeriod" style="width:auto;"><option value="week">This Week</option><option value="all">All Time</option></select>
+                  <button class="btn btn-primary" id="btnLeaderboardAdd">Add Entry</button>
+                  <button class="btn btn-secondary" id="btnRefreshLeaderboard">Refresh</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="compare-table">
+                  <thead><tr><th>#</th><th>Initials</th><th>Name</th><th>City</th><th>Win %</th><th>Streak</th><th>Reps</th><th>Actions</th></tr></thead>
+                  <tbody id="leaderboardTable"></tbody>
+                </table>
+              </div>
             </div>
-          </div>
 
-          <div class="admin-panel" id="tabSite" role="tabpanel" hidden>
-            <div class="admin-site-grid">
-              <form class="admin-card" id="siteStatsForm">
-                <h3>Live site stats &amp; ticker</h3>
-                <div class="admin-form-grid two">
-                  <div class="admin-field">
-                    <label for="siteSeason">Season</label>
-                    <input id="siteSeason" type="text" placeholder="01" />
-                  </div>
-                  <div class="admin-field">
-                    <label for="siteBetaWave">Beta wave</label>
-                    <input id="siteBetaWave" type="text" placeholder="WAVE 03" />
-                  </div>
-                  <div class="admin-field">
-                    <label for="siteAthletesCount">Athletes count</label>
-                    <input id="siteAthletesCount" type="text" placeholder="12,483" />
-                  </div>
-                  <div class="admin-field">
-                    <label for="siteRepsLogged">Reps logged</label>
-                    <input id="siteRepsLogged" type="text" placeholder="48,920" />
-                  </div>
-                </div>
-                <div class="admin-field">
-                  <label for="siteTickerText">Top ticker copy</label>
-                  <input id="siteTickerText" type="text" placeholder="SEASON 01 ✦ 48,920 REPS LOGGED ✦ NO HALF REPS" />
-                </div>
-                <div class="admin-form-actions">
-                  <button class="btn btn-primary admin-btn-sm" id="siteStatsSaveBtn" type="submit">Save site stats</button>
-                  <span class="admin-note" id="siteStatsNote" role="status"></span>
-                </div>
+            <!-- Pricing -->
+            <div class="admin-view" id="view-pricing" hidden>
+              <div class="admin-view-header"><h2 class="headline headline-2">Pricing Tiers</h2></div>
+              <div class="grid grid-2" id="pricingTiers" style="margin-top:var(--space-6);"></div>
+            </div>
+
+            <!-- Duels -->
+            <div class="admin-view" id="view-duels" hidden>
+              <div class="admin-view-header">
+                <h2 class="headline headline-2">Duels</h2>
+                <div style="display:flex;gap:var(--space-3);"><button class="btn btn-primary" id="btnDuelAdd">Add Duel</button><button class="btn btn-secondary" id="btnRefreshDuels">Refresh</button></div>
+              </div>
+              <div class="table-wrap">
+                <table class="compare-table">
+                  <thead><tr><th>ID</th><th>Player A</th><th>Player B</th><th>City</th><th>Target</th><th>Duration</th><th>Status</th><th>Verified</th><th>Updated</th><th>Actions</th></tr></thead>
+                  <tbody id="duelsTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Flags -->
+            <div class="admin-view" id="view-flags" hidden>
+              <div class="admin-view-header"><h2 class="headline headline-2">Flags</h2></div>
+              <div class="table-wrap">
+                <table class="compare-table">
+                  <thead><tr><th>ID</th><th>Athlete</th><th>Duel</th><th>Reason</th><th>Severity</th><th>Status</th><th>Notes</th><th>Created</th><th>Actions</th></tr></thead>
+                  <tbody id="flagsTable"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Announcement -->
+            <div class="admin-view" id="view-announcement" hidden>
+              <div class="admin-view-header"><h2 class="headline headline-2">Site Announcement</h2></div>
+              <form class="admin-form" id="announcementForm" style="max-width:720px;margin-top:var(--space-6);">
+                <div class="form-group"><label class="form-label">Enabled</label><label class="checkbox-wrapper" style="display:flex;"><input type="checkbox" id="annEnabled" name="enabled" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Show announcement bar</span></label></div>
+                <div class="form-group"><label class="form-label" for="annTone">Tone</label><select class="form-input" id="annTone" name="tone"><option value="accent">Accent (Orange)</option><option value="dark">Dark</option><option value="warning">Warning</option></select></div>
+                <div class="form-group"><label class="form-label" for="annBadge">Badge</label><input class="form-input" id="annBadge" name="badge" placeholder="WAVE 03" /></div>
+                <div class="form-group"><label class="form-label" for="annMessage">Message</label><textarea class="form-input" id="annMessage" name="message" rows="3" placeholder="Season 01 India & Global beta invites are rolling out now."></textarea></div>
+                <div class="form-row"><div class="form-group"><label class="form-label" for="annCtaLabel">CTA Label</label><input class="form-input" id="annCtaLabel" name="ctaLabel" placeholder="Join Waitlist" /></div><div class="form-group"><label class="form-label" for="annCtaHref">CTA Href</label><input class="form-input" id="annCtaHref" name="ctaHref" placeholder="app.html" /></div></div>
+                <div style="display:flex;gap:var(--space-3);margin-top:var(--space-4);"><button class="btn btn-primary" type="submit">Save</button><button class="btn btn-danger" type="button" id="btnAnnDisable">Disable</button></div>
               </form>
-
-              <div class="admin-card">
-                <h3>Seed &amp; Database Rules</h3>
-                <p class="admin-card-copy">Populate Realtime Database with default leaderboard, 5 INR pricing tiers, and site stats if empty.</p>
-                <div class="admin-form-actions">
-                  <button class="btn btn-primary admin-btn-sm" id="seedDataBtn" type="button">Seed Default Data to RTDB</button>
-                  <span class="admin-note" id="seedStatusNote" role="status"></span>
-                </div>
-                <div class="admin-rules-head">
-                  <span>Recommended RTDB Security Rules</span>
-                  <button class="btn btn-line admin-btn-sm" id="copyRulesBtn" type="button">Copy rules</button>
-                </div>
-                <pre class="admin-code" id="rtdbRulesCode"><code>{
-  "rules": {
-    "waitlist": {
-      ".read": "auth != null",
-      ".write": "true"
-    },
-    "leaderboard": {
-      ".read": true,
-      ".write": "auth != null"
-    },
-    "pricing": {
-      ".read": true,
-      ".write": "auth != null"
-    },
-    "stats": {
-      ".read": true,
-      ".write": "auth != null"
-    }
-  }
-}</code></pre>
-              </div>
             </div>
-          </div>
-        </section>
-      </div>
-    </main>
 
-    <footer class="site-footer">
-      <div class="container footer-top">
-        <div class="footer-brand">
-          <a class="brand" href="index.html" aria-label="RepDuels home">
-            <img src="assets/mark-light.png" alt="" class="brand-mark" />
-            <span class="brand-name">REP<span>DUELS</span></span>
-          </a>
-          <p>Pushups with a witness. A clock, a rival, and a count you can trust.</p>
-        </div>
-        <div class="footer-col">
-          <span class="footer-head">The app</span>
-          <a href="how-it-works.html">How a duel works</a>
-          <a href="features.html">Features</a>
-          <a href="leaderboard.html">Leaderboard</a>
-          <a href="pricing.html">Pricing</a>
-        </div>
-        <div class="footer-col">
-          <span class="footer-head">Info</span>
-          <a href="faq.html">FAQ</a>
-          <a href="app.html">Download</a>
-          <a href="admin.html">Admin</a>
-        </div>
-        <div class="footer-col">
-          <span class="footer-head">Legal</span>
-          <a href="privacy.html">Privacy</a>
-          <a href="terms.html">Terms</a>
-          <a href="#cookies" data-cookie-settings>Cookies</a>
+            <!-- Controls -->
+            <div class="admin-view" id="view-controls" hidden>
+              <div class="admin-view-header"><h2 class="headline headline-2">Feature Controls</h2></div>
+              <form class="admin-form" id="controlsForm" style="max-width:480px;margin-top:var(--space-6);">
+                <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" id="ctrlWaitlist" name="waitlistOpen" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Waitlist Open</span></label></div>
+                <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" id="ctrlDuels" name="duelsLive" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Duels Live</span></label></div>
+                <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" id="ctrlUPI" name="upiPaymentsEnabled" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">UPI Payments Enabled</span></label></div>
+                <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" id="ctrlAI" name="aiFormCheckStrict" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">AI Form Check Strict</span></label></div>
+                <button class="btn btn-primary" type="submit" style="margin-top:var(--space-4);">Save Controls</button>
+              </form>
+            </div>
+          </main>
         </div>
       </div>
-      <div class="container footer-bottom">
-        <span>© <span id="year">2026</span> RepDuels. All reps reserved.</span>
-        <span>Built for the last rep.</span>
-      </div>
-    </footer>
+    </div>
+
+    <!-- Modals for Admin Actions -->
+    <div class="modal-backdrop" id="adminModalBackdrop" aria-hidden="true"></div>
+    <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" hidden>
+      <div class="modal-header"><h3 class="modal-title" id="adminModalTitle">Action</h3><button class="modal-close" id="adminModalClose" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body"><form id="adminModalForm" class="admin-form"></form></div>
+      <div class="modal-footer"><button class="btn btn-secondary" id="adminModalCancel">Cancel</button><button class="btn btn-primary" id="adminModalSubmit">Confirm</button></div>
+    </div>
+
+    <style>
+      .admin-console { min-height: 100vh; background: var(--bg); }
+      .admin-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-6); }
+      .admin-login-card { width: 100%; max-width: 400px; padding: var(--space-8); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-2xl); box-shadow: var(--shadow-xl); }
+      .admin-login-header { text-align: center; margin-bottom: var(--space-8); }
+      .admin-login-header .brand-mark { margin: 0 auto var(--space-4); }
+      .admin-login-note { margin-top: var(--space-6); text-align: center; font-size: var(--text-sm); color: var(--fg-subtle); }
+      .admin-form { display: flex; flex-direction: column; gap: var(--space-5); }
+      .admin-dashboard { display: flex; min-height: 100vh; }
+      .admin-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-6); border-bottom: 1px solid var(--border); background: var(--bg-elevated); position: sticky; top: 0; z-index: var(--z-sticky); }
+      .admin-header-left { display: flex; align-items: center; gap: var(--space-3); }
+      .admin-title { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--font-extrabold); text-transform: uppercase; }
+      .admin-season { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.1em; color: var(--primary); padding: 2px 8px; background: var(--primary-light); border-radius: var(--radius-full); }
+      .admin-header-right { display: flex; align-items: center; gap: var(--space-4); }
+      .admin-user { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-muted); }
+      .admin-layout { display: flex; flex: 1; }
+      .admin-sidebar { width: 240px; border-right: 1px solid var(--border); background: var(--bg-elevated); padding: var(--space-4); position: sticky; top: 60px; height: calc(100vh - 60px); overflow-y: auto; }
+      .admin-nav { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+      .admin-nav-item { width: 100%; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--fg-muted); background: transparent; border: 0; text-align: left; transition: all var(--duration-fast); }
+      .admin-nav-item:hover { background: var(--bg-subtle); color: var(--fg); }
+      .admin-nav-item.active { background: var(--primary-light); color: var(--primary); }
+      .admin-main { flex: 1; padding: var(--space-6) var(--space-8); overflow-y: auto; }
+      .admin-view-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+      .admin-view-header h2 { margin: 0; }
+      .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--bg-elevated); }
+      .compare-table { width: 100%; min-width: 800px; }
+      .compare-table th, .compare-table td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
+      .compare-table th { font-family: var(--font-mono); font-weight: var(--font-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-subtle); background: var(--bg-subtle); }
+      .compare-table td { color: var(--fg-muted); }
+      .compare-table td:first-child { font-family: var(--font-mono); font-weight: var(--font-medium); }
+      .compare-table tr:last-child td { border-bottom: 0; }
+      .compare-table tbody tr:hover td { background: var(--bg-hover); }
+      .action-btn { padding: var(--space-1) var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.05em; border-radius: var(--radius-md); border: 0; cursor: pointer; transition: all var(--duration-fast); }
+      .action-btn.edit { background: var(--primary-light); color: var(--primary); }
+      .action-btn.edit:hover { background: var(--primary); color: var(--primary-fg); }
+      .action-btn.delete { background: var(--error-light); color: var(--error); }
+      .action-btn.delete:hover { background: var(--error); color: var(--error-fg); }
+      .action-btn.status { background: var(--success-light); color: var(--success); }
+      .action-btn.status:hover { background: var(--success); color: var(--success-fg); }
+      .badge { display: inline-flex; align-items: center; padding: 2px 8px; font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.05em; text-transform: uppercase; border-radius: var(--radius-full); }
+      .badge.pending { background: var(--warning-light); color: var(--warning); }
+      .badge.invited { background: var(--primary-light); color: var(--primary); }
+      .badge.active { background: var(--success-light); color: var(--success); }
+      .badge.live { background: var(--primary-light); color: var(--primary); }
+      .badge.scheduled { background: var(--bg-subtle); color: var(--fg-muted); }
+      .badge.completed { background: var(--success-light); color: var(--success); }
+      .badge.flagged { background: var(--error-light); color: var(--error); }
+      .badge.open { background: var(--warning-light); color: var(--warning); }
+      .badge.cleared { background: var(--success-light); color: var(--success); }
+      .badge.disqualified { background: var(--error-light); color: var(--error); }
+      .pricing-tier-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: var(--space-6); }
+      .pricing-tier-card.featured { border-color: var(--primary); box-shadow: var(--shadow-lg); }
+      .pricing-tier-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); }
+      .pricing-tier-tag { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.08em; color: var(--primary); }
+      .pricing-tier-featured { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: var(--font-semibold); letter-spacing: 0.08em; color: var(--secondary); background: var(--secondary-light); padding: 2px 8px; border-radius: var(--radius-full); }
+      .pricing-tier-fields { display: grid; gap: var(--space-3); }
+      .pricing-tier-actions { margin-top: var(--space-4); display: flex; gap: var(--space-2); }
+      @media (max-width: 1024px) { .admin-sidebar { position: fixed; left: -240px; top: 60px; bottom: 0; z-index: var(--z-modal); transition: left var(--duration-normal); box-shadow: var(--shadow-xl); } .admin-sidebar.open { left: 0; } .admin-main { padding: var(--space-4); } .admin-view-header { flex-direction: column; align-items: flex-start; } }
+      .mobile-sidebar-toggle { display: none; }
+      @media (max-width: 1024px) { .mobile-sidebar-toggle { display: flex; } }
+    </style>
 
     <script src="assets/vendor/lenis.min.js"></script>
-    <script src="script.js"></script>
-    <script type="module" src="admin.js"></script>
+    <script src="firebase-client.js"></script>
+    <script src="admin.js"></script>
   </body>
 </html>

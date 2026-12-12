@@ -1,656 +1,417 @@
-/**
- * RepDuels — Operate-mode Admin Console Controller
- * Communicates strictly with /api/admin via ./firebase-client.js.
- */
+/* RepDuels Admin Console */
+(function () {
+  "use strict";
 
-import {
-  onAdminAuth,
-  signInAdmin,
-  signOutAdmin,
-  checkAdminHealth,
-  fetchAdminOverview,
-  updateWaitlistStatus,
-  deleteWaitlistEntry,
-  saveLeaderboardEntry,
-  deleteLeaderboardEntry,
-  savePricingTier,
-  saveStats,
-  seedDefaultData,
-  DEFAULT_PRICING_TIERS,
-  RTDB_RULES_JSON,
-} from "./firebase-client.js";
+  const $ = (sel, scope = document) => scope.querySelector(sel);
+  const $$ = (sel, scope = document) => Array.from(scope.querySelectorAll(sel));
 
-const $ = (id) => document.getElementById(id);
+  let currentView = "overview";
+  let adminModalMode = null;
+  let adminModalData = null;
 
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+  /* --- DOM Elements --- */
+  const adminLogin = $("#adminLogin");
+  const adminDashboard = $("#adminDashboard");
+  const adminLoginForm = $("#adminLoginForm");
+  const adminSignOut = $("#adminSignOut");
+  const adminUserEmail = $("#adminUserEmail");
+  const adminNavItems = $$(".admin-nav-item");
+  const adminViews = $$(".admin-view");
+  const adminModal = $("#adminModal");
+  const adminModalBackdrop = $("#adminModalBackdrop");
+  const adminModalClose = $("#adminModalClose");
+  const adminModalCancel = $("#adminModalCancel");
+  const adminModalSubmit = $("#adminModalSubmit");
+  const adminModalForm = $("#adminModalForm");
+  const adminModalTitle = $("#adminModalTitle");
 
-function formatDate(iso, ts) {
-  const d = iso ? new Date(iso) : ts ? new Date(ts) : null;
-  if (!d || Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString("en-IN", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function setAlert(el, message, type = "") {
-  if (!el) return;
-  el.textContent = message || "";
-  el.classList.remove("is-error", "is-success");
-  if (type === "error") el.classList.add("is-error");
-  if (type === "success") el.classList.add("is-success");
-  el.hidden = !message;
-}
-
-/* -------------------------------------------------------------------------- */
-/* State                                                                      */
-/* -------------------------------------------------------------------------- */
-
-const state = {
-  configured: false,
-  online: false,
-  waitlist: [],
-  leaderboard: { week: [], all: [] },
-  activePeriod: "week",
-  pricing: null,
-  stats: null,
-};
-
-/* -------------------------------------------------------------------------- */
-/* Connection & KPIs                                                          */
-/* -------------------------------------------------------------------------- */
-
-function updateConnectionUI({ ok, configured }) {
-  state.online = Boolean(ok);
-  state.configured = Boolean(configured);
-
-  const badge = $("adminConnBadge");
-  const kpiDb = $("kpiDbStatus");
-
-  if (badge) {
-    badge.classList.remove("is-online", "is-offline", "is-loading");
-    if (ok && configured) {
-      badge.classList.add("is-online");
-      badge.dataset.state = "connected";
-      badge.textContent = "API ONLINE";
-    } else if (ok && !configured) {
-      badge.classList.add("is-offline");
-      badge.dataset.state = "error";
-      badge.textContent = "ENV MISSING";
-    } else {
-      badge.classList.add("is-offline");
-      badge.dataset.state = "offline";
-      badge.textContent = "API OFFLINE";
-    }
+  /* --- Toast --- */
+  function showToast(message, type = "default") {
+    const container = $("#toastContainer") || (() => { const c = document.createElement("div"); c.id = "toastContainer"; c.className = "toast-container"; document.body.appendChild(c); return c; })();
+    const toast = document.createElement("div");
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.animation = "slideIn 0.3s ease-out reverse"; setTimeout(() => toast.remove(), 300); }, 4000);
   }
 
-  if (kpiDb) {
-    kpiDb.textContent = ok && configured ? "ONLINE" : ok ? "UNCONFIGURED" : "OFFLINE";
-  }
-}
-
-function updateKpis() {
-  const kpiWaitlist = $("kpiWaitlist");
-  const kpiAthletes = $("kpiAthletes");
-  const kpiReps = $("kpiReps");
-
-  if (kpiWaitlist) {
-    kpiWaitlist.textContent = String(state.waitlist.length);
-  }
-  if (kpiAthletes) {
-    const activeRows = state.leaderboard[state.activePeriod] || [];
-    const fallbackCount = state.stats?.athletesCount || "0";
-    kpiAthletes.textContent = activeRows.length ? String(activeRows.length) : String(fallbackCount);
-  }
-  if (kpiReps) {
-    if (state.stats?.repsLogged) {
-      kpiReps.textContent = String(state.stats.repsLogged);
-    } else {
-      const totalAll = (state.leaderboard.all || []).reduce((acc, r) => acc + (Number(r.reps) || 0), 0);
-      kpiReps.textContent = totalAll ? totalAll.toLocaleString("en-US") : "0";
+  /* --- Auth --- */
+  async function checkAuth() {
+    const { getStoredAdminSession, onAdminAuth } = await import("./firebase-client.js");
+    const session = getStoredAdminSession();
+    if (session) {
+      showDashboard(session.email);
+      return true;
     }
-  }
-}
-
-async function refreshAdminData() {
-  const data = await fetchAdminOverview();
-  state.waitlist = data.waitlist || [];
-  state.leaderboard = data.leaderboard || { week: [], all: [] };
-  state.pricing = data.pricing || null;
-  state.stats = data.stats || null;
-
-  renderWaitlist();
-  renderLeaderboardTable();
-  renderPricingEditor();
-  hydrateSiteStatsForm(state.stats);
-  updateKpis();
-}
-
-/* -------------------------------------------------------------------------- */
-/* Tabs                                                                       */
-/* -------------------------------------------------------------------------- */
-
-function initTabs() {
-  const tabButtons = Array.from(document.querySelectorAll(".admin-tab[data-admin-tab]"));
-  const panels = {
-    waitlist: $("tabWaitlist"),
-    leaderboard: $("tabLeaderboard"),
-    pricing: $("tabPricing"),
-    site: $("tabSite"),
-  };
-
-  const selectTab = (name) => {
-    tabButtons.forEach((btn) => {
-      const isActive = btn.dataset.adminTab === name;
-      btn.classList.toggle("active", isActive);
-      btn.setAttribute("aria-selected", String(isActive));
-    });
-    Object.entries(panels).forEach(([key, panel]) => {
-      if (panel) panel.hidden = key !== name;
-    });
-  };
-
-  tabButtons.forEach((btn) => {
-    btn.addEventListener("click", () => selectTab(btn.dataset.adminTab));
-  });
-
-  selectTab("waitlist");
-}
-
-/* -------------------------------------------------------------------------- */
-/* Waitlist Tab                                                               */
-/* -------------------------------------------------------------------------- */
-
-function getFilteredWaitlist() {
-  const query = ($("waitlistSearch")?.value || "").trim().toLowerCase();
-  const statusFilter = $("waitlistStatusFilter")?.value || "all";
-
-  return state.waitlist.filter((item) => {
-    if (statusFilter !== "all" && item.status !== statusFilter) return false;
-    if (query) {
-      const hay = `${item.email} ${item.source}`.toLowerCase();
-      if (!hay.includes(query)) return false;
-    }
-    return true;
-  });
-}
-
-function renderWaitlist() {
-  const tbody = $("waitlistTableBody");
-  if (!tbody) return;
-
-  const rows = getFilteredWaitlist();
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="admin-empty">No waitlist entries match the current filter.</td></tr>`;
-    return;
+    return false;
   }
 
-  tbody.innerHTML = rows
-    .map((item) => {
-      const status = ["pending", "invited", "active"].includes(item.status) ? item.status : "pending";
-      return `
-        <tr data-id="${escapeHtml(item.id)}">
-          <td><strong>${escapeHtml(item.email)}</strong></td>
-          <td><code>${escapeHtml(item.source)}</code></td>
-          <td>${escapeHtml(formatDate(item.createdAtIso, item.createdAt))}</td>
-          <td><span class="admin-badge is-${status}" data-status="${status}">${escapeHtml(status.toUpperCase())}</span></td>
-          <td>
-            <div class="admin-actions admin-row-actions">
-              <select class="admin-select admin-btn-sm" data-action="status" data-id="${escapeHtml(item.id)}" aria-label="Change status for ${escapeHtml(item.email)}">
-                <option value="pending" ${status === "pending" ? "selected" : ""}>pending</option>
-                <option value="invited" ${status === "invited" ? "selected" : ""}>invited</option>
-                <option value="active" ${status === "active" ? "selected" : ""}>active</option>
-              </select>
-              <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete" data-id="${escapeHtml(item.id)}">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-function exportWaitlistCsv() {
-  const rows = getFilteredWaitlist();
-  const header = ["id", "email", "source", "status", "createdAtIso"];
-  const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [
-    header.join(","),
-    ...rows.map((r) => [r.id, r.email, r.source, r.status, r.createdAtIso].map(csvEscape).join(",")),
-  ];
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `repduels-waitlist-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-function initWaitlistEvents() {
-  $("waitlistSearch")?.addEventListener("input", renderWaitlist);
-  $("waitlistStatusFilter")?.addEventListener("change", renderWaitlist);
-  $("waitlistExportBtn")?.addEventListener("click", exportWaitlistCsv);
-
-  const tbody = $("waitlistTableBody");
-  if (!tbody) return;
-
-  tbody.addEventListener("change", async (e) => {
-    const select = e.target.closest('select[data-action="status"]');
-    if (!select) return;
-    const id = select.dataset.id;
-    const status = select.value;
-    select.disabled = true;
-    try {
-      await updateWaitlistStatus(id, status);
-      await refreshAdminData();
-    } catch (err) {
-      alert("Failed to update status: " + (err?.message || err));
-    } finally {
-      select.disabled = false;
-    }
-  });
-
-  tbody.addEventListener("click", async (e) => {
-    const btn = e.target.closest('button[data-action="delete"]');
-    if (!btn) return;
-    const id = btn.dataset.id;
-    if (!id) return;
-    btn.disabled = true;
-    try {
-      await deleteWaitlistEntry(id);
-      await refreshAdminData();
-    } catch (err) {
-      alert("Failed to delete entry: " + (err?.message || err));
-      btn.disabled = false;
-    }
-  });
-}
-
-/* -------------------------------------------------------------------------- */
-/* Leaderboard Tab                                                            */
-/* -------------------------------------------------------------------------- */
-
-function renderLeaderboardTable() {
-  const tbody = $("lbTableBody");
-  if (!tbody) return;
-
-  const rows = state.leaderboard[state.activePeriod] || [];
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" class="admin-empty">No athletes in "${escapeHtml(state.activePeriod)}" board yet. Add one above or seed default data.</td></tr>`;
-    return;
+  function showDashboard(email) {
+    adminLogin.hidden = true;
+    adminDashboard.hidden = false;
+    if (adminUserEmail) adminUserEmail.textContent = email;
+    loadView(currentView);
   }
 
-  tbody.innerHTML = rows
-    .map((row, idx) => {
-      const rank = String(idx + 1).padStart(2, "0");
-      return `
-        <tr data-id="${escapeHtml(row.id)}">
-          <td><strong>${rank}</strong></td>
-          <td><code>${escapeHtml(row.initials)}</code> ${escapeHtml(row.name)} <small>${escapeHtml(row.city)}</small></td>
-          <td>${escapeHtml(row.winPct)}%</td>
-          <td>${escapeHtml(row.streak)}</td>
-          <td>${Number(row.reps).toLocaleString("en-US")}</td>
-          <td>
-            <div class="admin-actions admin-row-actions">
-              <button type="button" class="admin-btn admin-btn-sm" data-action="edit" data-id="${escapeHtml(row.id)}">Edit</button>
-              <button type="button" class="admin-btn admin-btn-danger admin-btn-sm" data-action="delete" data-id="${escapeHtml(row.id)}">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
-}
-
-function resetLeaderboardForm() {
-  const form = $("lbForm");
-  if (form) form.reset();
-  if ($("lbEditId")) $("lbEditId").value = "";
-  if ($("lbSubmitBtn")) $("lbSubmitBtn").textContent = "Save athlete";
-}
-
-function initLeaderboardEvents() {
-  document.querySelectorAll(".admin-period-btn[data-period]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const period = btn.dataset.period === "all" ? "all" : "week";
-      state.activePeriod = period;
-      document.querySelectorAll(".admin-period-btn[data-period]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.period === period);
-      });
-      resetLeaderboardForm();
-      renderLeaderboardTable();
-      updateKpis();
-    });
-  });
-
-  $("lbCancelBtn")?.addEventListener("click", resetLeaderboardForm);
-
-  $("lbForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const submitBtn = $("lbSubmitBtn");
-    const editId = $("lbEditId")?.value.trim() || "";
-    const name = $("lbName")?.value.trim() || "";
-    const initials = ($("lbInitials")?.value.trim() || name.slice(0, 2)).toUpperCase();
-    const city = $("lbCity")?.value.trim().toUpperCase() || "";
-    const winPct = Number($("lbWinPct")?.value || 0);
-    const streak = Number($("lbStreak")?.value || 0);
-    const reps = Number($("lbReps")?.value || 0);
-
-    if (!name) return;
-    if (submitBtn) submitBtn.disabled = true;
-
+  async function doAdminLogin(email, password) {
+    const btn = adminLoginForm.querySelector('button[type="submit"]');
+    btn.classList.add("loading");
     try {
-      await saveLeaderboardEntry(state.activePeriod, editId || null, {
-        initials,
-        name,
-        city,
-        winPct,
-        streak,
-        reps,
-      });
-      resetLeaderboardForm();
-      await refreshAdminData();
-    } catch (err) {
-      alert("Failed to save athlete: " + (err?.message || err));
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-
-  $("lbTableBody")?.addEventListener("click", async (e) => {
-    const editBtn = e.target.closest('button[data-action="edit"]');
-    if (editBtn) {
-      const id = editBtn.dataset.id;
-      const row = (state.leaderboard[state.activePeriod] || []).find((r) => r.id === id);
-      if (!row) return;
-      if ($("lbEditId")) $("lbEditId").value = row.id;
-      if ($("lbInitials")) $("lbInitials").value = row.initials;
-      if ($("lbName")) $("lbName").value = row.name;
-      if ($("lbCity")) $("lbCity").value = row.city;
-      if ($("lbWinPct")) $("lbWinPct").value = String(row.winPct);
-      if ($("lbStreak")) $("lbStreak").value = String(row.streak);
-      if ($("lbReps")) $("lbReps").value = String(row.reps);
-      if ($("lbSubmitBtn")) $("lbSubmitBtn").textContent = "Update athlete";
-      $("lbName")?.focus();
-      return;
-    }
-
-    const delBtn = e.target.closest('button[data-action="delete"]');
-    if (delBtn) {
-      const id = delBtn.dataset.id;
-      if (!id) return;
-      delBtn.disabled = true;
-      try {
-        await deleteLeaderboardEntry(state.activePeriod, id);
-        await refreshAdminData();
-      } catch (err) {
-        alert("Failed to delete athlete: " + (err?.message || err));
-        delBtn.disabled = false;
-      }
-    }
-  });
-}
-
-/* -------------------------------------------------------------------------- */
-/* Pricing (INR) Tab                                                          */
-/* -------------------------------------------------------------------------- */
-
-function renderPricingEditor() {
-  const grid = $("pricingEditorGrid");
-  if (!grid) return;
-
-  const tierOrder = ["free", "weekly", "monthly", "annual", "duelpass"];
-  const source = state.pricing || DEFAULT_PRICING_TIERS;
-
-  grid.innerHTML = tierOrder
-    .map((tierId) => {
-      const defaults = DEFAULT_PRICING_TIERS[tierId];
-      const tier = { ...defaults, ...(source[tierId] || {}) };
-      const featuresText = Array.isArray(tier.features) ? tier.features.join("\n") : "";
-      return `
-        <form class="admin-card admin-pricing-card" data-tier-form="${escapeHtml(tierId)}">
-          <div class="admin-toolbar">
-            <strong>${escapeHtml(tier.tag || tierId.toUpperCase())}</strong>
-            <code>/pricing/${escapeHtml(tierId)}</code>
-          </div>
-          <div class="admin-form-grid">
-            <div class="admin-field">
-              <label>Tier Tag</label>
-              <input class="admin-input" name="tag" value="${escapeHtml(tier.tag)}" required />
-            </div>
-            <div class="admin-field">
-              <label>Subtitle</label>
-              <input class="admin-input" name="forLine" value="${escapeHtml(tier.forLine)}" />
-            </div>
-            <div class="admin-field">
-              <label>Currency</label>
-              <input class="admin-input" name="currency" value="${escapeHtml(tier.currency || "₹")}" />
-            </div>
-            <div class="admin-field">
-              <label>Amount (INR)</label>
-              <input class="admin-input" name="amount" value="${escapeHtml(tier.amount)}" required />
-            </div>
-            <div class="admin-field">
-              <label>Period</label>
-              <input class="admin-input" name="period" value="${escapeHtml(tier.period)}" />
-            </div>
-            <div class="admin-field">
-              <label>Sub-price note</label>
-              <input class="admin-input" name="subPrice" value="${escapeHtml(tier.subPrice || "")}" placeholder="~₹83–₹108/mo" />
-            </div>
-          </div>
-          <div class="admin-field">
-            <label>Features (one per line)</label>
-            <textarea class="admin-textarea" name="features" rows="4">${escapeHtml(featuresText)}</textarea>
-          </div>
-          <div class="admin-actions">
-            <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm">Save ${escapeHtml(tierId)}</button>
-            <span class="admin-alert" data-tier-note hidden></span>
-          </div>
-        </form>
-      `;
-    })
-    .join("");
-}
-
-function initPricingEvents() {
-  const grid = $("pricingEditorGrid");
-  if (!grid) return;
-
-  grid.addEventListener("submit", async (e) => {
-    const form = e.target.closest("form[data-tier-form]");
-    if (!form) return;
-    e.preventDefault();
-
-    const tierId = form.dataset.tierForm;
-    const submitBtn = form.querySelector('button[type="submit"]');
-    const noteEl = form.querySelector("[data-tier-note]");
-    const fd = new FormData(form);
-    const features = String(fd.get("features") || "")
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    const defaults = DEFAULT_PRICING_TIERS[tierId] || {};
-    const payload = {
-      ...defaults,
-      tag: String(fd.get("tag") || "").trim(),
-      forLine: String(fd.get("forLine") || "").trim(),
-      currency: String(fd.get("currency") || "₹").trim(),
-      amount: String(fd.get("amount") || "").trim(),
-      period: String(fd.get("period") || "").trim(),
-      subPrice: String(fd.get("subPrice") || "").trim(),
-      features,
-    };
-
-    if (submitBtn) submitBtn.disabled = true;
-    setAlert(noteEl, "Saving...");
-    try {
-      await savePricingTier(tierId, payload);
-      setAlert(noteEl, "Saved to RTDB.", "success");
-    } catch (err) {
-      setAlert(noteEl, err?.message || "Save failed.", "error");
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
-    }
-  });
-}
-
-/* -------------------------------------------------------------------------- */
-/* Site & Seed Tab                                                            */
-/* -------------------------------------------------------------------------- */
-
-function hydrateSiteStatsForm(stats) {
-  if (!stats) return;
-  if ($("siteSeason")) $("siteSeason").value = stats.season ?? "01";
-  if ($("siteAthletesCount")) $("siteAthletesCount").value = stats.athletesCount ?? "12,483";
-  if ($("siteRepsLogged")) $("siteRepsLogged").value = stats.repsLogged ?? "48,920";
-  if ($("siteBetaWave")) $("siteBetaWave").value = stats.betaWave ?? "WAVE 03";
-  if ($("siteTickerText")) $("siteTickerText").value = stats.tickerText ?? "";
-}
-
-function initSiteEvents() {
-  const rulesEl = $("rtdbRulesCode");
-  if (rulesEl) rulesEl.textContent = RTDB_RULES_JSON;
-
-  $("copyRulesBtn")?.addEventListener("click", async () => {
-    const btn = $("copyRulesBtn");
-    try {
-      await navigator.clipboard.writeText(RTDB_RULES_JSON);
-      if (btn) {
-        const prev = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => {
-          btn.textContent = prev;
-        }, 1800);
-      }
-    } catch {
-      alert("Clipboard copy failed. Select the rules text and copy manually.");
-    }
-  });
-
-  $("siteStatsForm")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = $("siteStatsSaveBtn");
-    const note = $("siteStatsNote");
-    if (btn) btn.disabled = true;
-    setAlert(note, "Saving site stats...");
-
-    try {
-      await saveStats({
-        season: $("siteSeason")?.value.trim() || "01",
-        athletesCount: $("siteAthletesCount")?.value.trim() || "12,483",
-        repsLogged: $("siteRepsLogged")?.value.trim() || "48,920",
-        betaWave: $("siteBetaWave")?.value.trim() || "WAVE 03",
-        tickerText: $("siteTickerText")?.value.trim() || "",
-      });
-      await refreshAdminData();
-      setAlert(note, "Site stats & ticker updated.", "success");
-    } catch (err) {
-      setAlert(note, err?.message || "Failed to save stats.", "error");
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  });
-
-  $("seedDataBtn")?.addEventListener("click", async () => {
-    const btn = $("seedDataBtn");
-    const note = $("seedStatusNote");
-    if (btn) btn.disabled = true;
-    setAlert(note, "Seeding default data to RTDB...");
-
-    try {
-      await seedDefaultData();
-      await refreshAdminData();
-      setAlert(note, "Default stats, 5 INR pricing tiers, and leaderboards seeded to RTDB.", "success");
-    } catch (err) {
-      setAlert(note, err?.message || "Seed failed. Check Firebase Auth & RTDB rules.", "error");
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  });
-}
-
-/* -------------------------------------------------------------------------- */
-/* Auth & Boot                                                                */
-/* -------------------------------------------------------------------------- */
-
-function initAuth() {
-  const authGate = $("adminAuthGate");
-  const consoleEl = $("adminConsole");
-  const userEmailEl = $("adminUserEmail");
-  const signOutBtn = $("adminSignOutBtn");
-  const loginForm = $("adminLoginForm");
-  const loginBtn = $("adminLoginBtn");
-  const loginError = $("adminLoginError");
-
-  loginForm?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const email = $("adminEmail")?.value.trim() || "";
-    const password = $("adminPassword")?.value || "";
-    setAlert(loginError, "");
-    if (loginBtn) loginBtn.disabled = true;
-
-    try {
+      const { signInAdmin } = await import("./firebase-client.js");
       await signInAdmin(email, password);
-      loginForm.reset();
+      showDashboard(email);
     } catch (err) {
-      setAlert(loginError, err?.message || "Sign-in failed.", "error");
+      showToast(err.message || "Login failed", "error");
     } finally {
-      if (loginBtn) loginBtn.disabled = false;
+      btn.classList.remove("loading");
     }
-  });
+  }
 
-  signOutBtn?.addEventListener("click", async () => {
+  async function doAdminSignOut() {
+    const { signOutAdmin } = await import("./firebase-client.js");
     await signOutAdmin();
-  });
+    adminDashboard.hidden = true;
+    adminLogin.hidden = false;
+    adminLoginForm.reset();
+  }
 
-  onAdminAuth(async (user) => {
-    if (user) {
-      if (authGate) authGate.hidden = true;
-      if (consoleEl) consoleEl.hidden = false;
-      if (userEmailEl) userEmailEl.textContent = user.email || "Admin";
-      if (signOutBtn) signOutBtn.hidden = false;
-      try {
-        await refreshAdminData();
-      } catch (err) {
-        setAlert(loginError, err?.message || "Failed to load admin data.", "error");
-      }
-    } else {
-      if (authGate) authGate.hidden = false;
-      if (consoleEl) consoleEl.hidden = true;
-      if (userEmailEl) userEmailEl.textContent = "";
-      if (signOutBtn) signOutBtn.hidden = true;
+  /* --- View Management --- */
+  function loadView(view) {
+    currentView = view;
+    adminViews.forEach(v => v.hidden = true);
+    const target = $("#view-" + view);
+    if (target) target.hidden = false;
+    adminNavItems.forEach(item => item.classList.toggle("active", item.dataset.view === view));
+    switch (view) {
+      case "overview": loadOverview(); break;
+      case "waitlist": loadWaitlist(); break;
+      case "leaderboard": loadLeaderboard(); break;
+      case "pricing": loadPricing(); break;
+      case "duels": loadDuels(); break;
+      case "flags": loadFlags(); break;
+      case "announcement": loadAnnouncement(); break;
+      case "controls": loadControls(); break;
     }
+  }
+
+  /* --- Data Loading --- */
+  async function loadOverview() {
+    const { fetchAdminOverview } = await import("./firebase-client.js");
+    try {
+      const data = await fetchAdminOverview();
+      const stats = $("#overviewStats");
+      if (stats) {
+        const waitlistCount = data.waitlist?.length || 0;
+        const invitedCount = data.waitlist?.filter(w => w.status === "invited").length || 0;
+        const leaderboardCount = (data.leaderboard?.week?.length || 0) + (data.leaderboard?.all?.length || 0);
+        const duelsCount = data.duels?.length || 0;
+        stats.innerHTML = `
+          <div class="card card-padded"><div class="display display-3 mono text-primary">${waitlistCount}</div><div class="caption text-muted">Waitlist Signups</div></div>
+          <div class="card card-padded"><div class="display display-3 mono text-success">${invitedCount}</div><div class="caption text-muted">Invited</div></div>
+          <div class="card card-padded"><div class="display display-3 mono text-secondary">${leaderboardCount}</div><div class="caption text-muted">Leaderboard Entries</div></div>
+          <div class="card card-padded"><div class="display display-3 mono">${duelsCount}</div><div class="caption text-muted">Duels</div></div>
+        `;
+      }
+    } catch (err) { showToast("Failed to load overview: " + err.message, "error"); }
+  }
+
+  async function loadWaitlist() {
+    const { fetchAdminOverview, updateWaitlistStatus, deleteWaitlistEntry } = await import("./firebase-client.js");
+    try {
+      const data = await fetchAdminOverview();
+      const tbody = $("#waitlistTable");
+      if (!tbody) return;
+      tbody.innerHTML = (data.waitlist || []).map(w => `
+        <tr>
+          <td>${escapeHtml(w.email)}</td>
+          <td><span class="badge ${w.status}">${escapeHtml(w.status)}</span></td>
+          <td>${escapeHtml(w.source)}</td>
+          <td>${w.createdAtIso || new Date(w.createdAt).toLocaleString()}</td>
+          <td>
+            <button class="action-btn ${w.status === "invited" ? "status" : "edit"}" data-action="${w.status === "invited" ? "clear" : "invite"}" data-id="${w.id}">${w.status === "invited" ? "Clear" : "Invite"}</button>
+            <button class="action-btn delete" data-action="delete" data-id="${w.id}">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll(".action-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const action = btn.dataset.action;
+          const id = btn.dataset.id;
+          if (action === "invite") { await updateWaitlistStatus(id, "invited"); showToast("Invited!"); loadWaitlist(); }
+          else if (action === "clear") { await updateWaitlistStatus(id, "pending"); showToast("Cleared"); loadWaitlist(); }
+          else if (action === "delete") { if (confirm("Delete this entry?")) { await deleteWaitlistEntry(id); showToast("Deleted"); loadWaitlist(); } }
+        });
+      });
+    } catch (err) { showToast("Failed to load waitlist: " + err.message, "error"); }
+  }
+
+  async function loadLeaderboard() {
+    const { fetchAdminOverview, saveLeaderboardEntry, deleteLeaderboardEntry } = await import("./firebase-client.js");
+    const periodSelect = $("#leaderboardPeriod");
+    const currentPeriod = periodSelect?.value || "week";
+    try {
+      const data = await fetchAdminOverview();
+      const tbody = $("#leaderboardTable");
+      if (!tbody) return;
+      const rows = data.leaderboard?.[currentPeriod] || [];
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${String(i + 1).padStart(2, "0")}</td>
+          <td>${escapeHtml(r.initials)}</td>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${escapeHtml(r.city)}</td>
+          <td>${escapeHtml(r.winPct)}%</td>
+          <td>${escapeHtml(r.streak)}</td>
+          <td>${Number(r.reps).toLocaleString()}</td>
+          <td><button class="action-btn delete" data-action="delete" data-id="${r.id}" data-period="${currentPeriod}">Delete</button></td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll(".action-btn.delete").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (confirm("Delete this entry?")) {
+            await deleteLeaderboardEntry(btn.dataset.period, btn.dataset.id);
+            showToast("Deleted");
+            loadLeaderboard();
+          }
+        });
+      });
+    } catch (err) { showToast("Failed to load leaderboard: " + err.message, "error"); }
+  }
+
+  async function loadPricing() {
+    const { fetchAdminOverview, savePricingTier } = await import("./firebase-client.js");
+    const container = $("#pricingTiers");
+    if (!container) return;
+    try {
+      const data = await fetchAdminOverview();
+      const pricing = data.pricing || {};
+      const tierKeys = ["free", "weekly", "monthly", "annual", "duelpass"];
+      container.innerHTML = tierKeys.map(key => {
+        const tier = pricing[key] || {};
+        return `
+          <div class="pricing-tier-card ${tier.featured ? "featured" : ""}" data-tier="${key}">
+            <div class="pricing-tier-header">
+              <span class="pricing-tier-tag">${escapeHtml(tier.tag || key.toUpperCase())}</span>
+              ${tier.featured ? '<span class="pricing-tier-featured">FEATURED</span>' : ""}
+            </div>
+            <div class="pricing-tier-fields">
+              <div class="form-group"><label class="form-label">Tag</label><input class="form-input" name="tag" value="${escapeHtml(tier.tag || "")}" /></div>
+              <div class="form-group"><label class="form-label">For Line</label><input class="form-input" name="forLine" value="${escapeHtml(tier.forLine || "")}" /></div>
+              <div class="form-row"><div class="form-group"><label class="form-label">Currency</label><input class="form-input" name="currency" value="${escapeHtml(tier.currency || "₹")}" /></div><div class="form-group"><label class="form-label">Amount</label><input class="form-input" name="amount" value="${escapeHtml(tier.amount || "")}" /></div></div>
+              <div class="form-row"><div class="form-group"><label class="form-label">Period</label><input class="form-input" name="period" value="${escapeHtml(tier.period || "")}" /></div><div class="form-group"><label class="form-label">Sub Price</label><input class="form-input" name="subPrice" value="${escapeHtml(tier.subPrice || "")}" /></div></div>
+              <div class="form-group"><label class="form-label">CTA Label</label><input class="form-input" name="ctaLabel" value="${escapeHtml(tier.ctaLabel || "")}" /></div>
+              <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="featured" ${tier.featured ? "checked" : ""} /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Featured</span></label></div>
+              <div class="form-group"><label class="form-label">Features (one per line)</label><textarea class="form-input" name="features" rows="5">${(tier.features || []).join("\n")}</textarea></div>
+              <div class="pricing-tier-actions">
+                <button class="btn btn-primary btn-sm" data-action="save" data-tier="${key}">Save</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("button[data-action='save']").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const card = btn.closest(".pricing-tier-card");
+          const tierId = card.dataset.tier;
+          const formData = new FormData();
+          card.querySelectorAll("[name]").forEach(el => {
+            if (el.type === "checkbox") formData.append(el.name, el.checked);
+            else formData.append(el.name, el.value);
+          });
+          const features = formData.get("features")?.split("\n").map(f => f.trim()).filter(Boolean) || [];
+          formData.delete("features");
+          formData.append("features", features);
+          const obj = Object.fromEntries(formData);
+          try {
+            await savePricingTier(tierId, obj);
+            showToast(`${tierId} saved!`);
+          } catch (err) { showToast(err.message, "error"); }
+        });
+      });
+    } catch (err) { showToast("Failed to load pricing: " + err.message, "error"); }
+  }
+
+  async function loadDuels() {
+    const { fetchAdminOverview, saveDuel, deleteDuel } = await import("./firebase-client.js");
+    try {
+      const data = await fetchAdminOverview();
+      const tbody = $("#duelsTable");
+      if (!tbody) return;
+      tbody.innerHTML = (data.duels || []).map(d => `
+        <tr>
+          <td>${escapeHtml(d.id)}</td>
+          <td>${escapeHtml(d.playerA)}</td>
+          <td>${escapeHtml(d.playerB)}</td>
+          <td>${escapeHtml(d.city)}</td>
+          <td>${escapeHtml(d.targetReps)}</td>
+          <td>${escapeHtml(d.durationSec)}s</td>
+          <td><span class="badge ${d.status}">${escapeHtml(d.status)}</span></td>
+          <td>${d.verified ? "✓" : "✗"}</td>
+          <td>${new Date(d.updatedAt).toLocaleString()}</td>
+          <td>
+            <button class="action-btn edit" data-action="edit" data-id="${d.id}">Edit</button>
+            <button class="action-btn delete" data-action="delete" data-id="${d.id}">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll(".action-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.action === "delete") {
+            if (confirm("Delete this duel?")) { deleteDuel(btn.dataset.id).then(() => { showToast("Deleted"); loadDuels(); }); }
+          } else {
+            openDuelModal(btn.dataset.id);
+          }
+        });
+      });
+    } catch (err) { showToast("Failed to load duels: " + err.message, "error"); }
+  }
+
+  async function loadFlags() {
+    const { fetchAdminOverview, updateFlagStatus, deleteFlag } = await import("./firebase-client.js");
+    try {
+      const data = await fetchAdminOverview();
+      const tbody = $("#flagsTable");
+      if (!tbody) return;
+      tbody.innerHTML = (data.flags || []).map(f => `
+        <tr>
+          <td>${escapeHtml(f.id)}</td>
+          <td>${escapeHtml(f.athlete)}</td>
+          <td>${escapeHtml(f.duelId)}</td>
+          <td>${escapeHtml(f.reason)}</td>
+          <td>${escapeHtml(f.severity)}</td>
+          <td><span class="badge ${f.status}">${escapeHtml(f.status)}</span></td>
+          <td>${escapeHtml(f.notes)}</td>
+          <td>${new Date(f.createdAt).toLocaleString()}</td>
+          <td>
+            <select class="action-btn status" data-action="status" data-id="${f.id}"><option value="open" ${f.status==="open"?"selected":""}>Open</option><option value="cleared" ${f.status==="cleared"?"selected":""}>Cleared</option><option value="disqualified" ${f.status==="disqualified"?"selected":""}>DQ</option></select>
+            <button class="action-btn delete" data-action="delete" data-id="${f.id}">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll(".action-btn").forEach(el => {
+        if (el.tagName === "SELECT") {
+          el.addEventListener("change", async () => {
+            await updateFlagStatus(el.dataset.id, el.value);
+            showToast("Status updated");
+          });
+        } else {
+          el.addEventListener("click", async () => {
+            if (confirm("Delete this flag?")) { await deleteFlag(el.dataset.id); showToast("Deleted"); loadFlags(); }
+          });
+        }
+      });
+    } catch (err) { showToast("Failed to load flags: " + err.message, "error"); }
+  }
+
+  async function loadAnnouncement() {
+    const { fetchAdminOverview, saveAnnouncement } = await import("./firebase-client.js");
+    try {
+      const data = await fetchAdminOverview();
+      const ann = data.announcement || {};
+      $("#annEnabled").checked = !!ann.enabled;
+      $("#annTone").value = ann.tone || "accent";
+      $("#annBadge").value = ann.badge || "";
+      $("#annMessage").value = ann.message || "";
+      $("#annCtaLabel").value = ann.ctaLabel || "";
+      $("#annCtaHref").value = ann.ctaHref || "";
+    } catch (err) { showToast("Failed to load announcement: " + err.message, "error"); }
+  }
+
+  async function loadControls() {
+    const { fetchAdminOverview, saveControls } = await import("./firebase-client.js");
+    try {
+      const data = await fetchAdminOverview();
+      const c = data.controls || {};
+      $("#ctrlWaitlist").checked = !!c.waitlistOpen;
+      $("#ctrlDuels").checked = !!c.duelsLive;
+      $("#ctrlUPI").checked = !!c.upiPaymentsEnabled;
+      $("#ctrlAI").checked = !!c.aiFormCheckStrict;
+    } catch (err) { showToast("Failed to load controls: " + err.message, "error"); }
+  }
+
+  /* --- Modals --- */
+  function openModal(title, html, onSubmit) {
+    adminModalTitle.textContent = title;
+    adminModalForm.innerHTML = html;
+    adminModal.hidden = false;
+    adminModalBackdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+    setTimeout(() => { adminModal.classList.add("open"); adminModalBackdrop.classList.add("open"); }, 10);
+    adminModalSubmit.onclick = async () => {
+      const formData = new FormData(adminModalForm);
+      const data = Object.fromEntries(formData);
+      adminModalSubmit.classList.add("loading");
+      try { await onSubmit(data); closeModal(); showToast("Saved!"); loadView(currentView); } catch (err) { showToast(err.message, "error"); }
+      adminModalSubmit.classList.remove("loading");
+    };
+  }
+
+  function closeModal() {
+    adminModal.classList.remove("open");
+    adminModalBackdrop.classList.remove("open");
+    document.body.style.overflow = "";
+    setTimeout(() => { adminModal.hidden = true; adminModalBackdrop.hidden = true; }, 300);
+  }
+
+  function openDuelModal(id) {
+    const { fetchAdminOverview, saveDuel } = await import("./firebase-client.js");
+    const data = await fetchAdminOverview();
+    const duel = data.duels?.find(d => d.id === id);
+    if (!duel) return;
+    openModal("Edit Duel", `
+      <input type="hidden" name="id" value="${escapeHtml(duel.id)}" />
+      <div class="form-row"><div class="form-group"><label class="form-label">Player A</label><input class="form-input" name="playerA" value="${escapeHtml(duel.playerA)}" required /></div><div class="form-group"><label class="form-label">Player B</label><input class="form-input" name="playerB" value="${escapeHtml(duel.playerB)}" required /></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">City</label><input class="form-input" name="city" value="${escapeHtml(duel.city)}" /></div><div class="form-group"><label class="form-label">Target Reps</label><input class="form-input" name="targetReps" type="number" value="${duel.targetReps}" min="1" /></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Duration (sec)</label><input class="form-input" name="durationSec" type="number" value="${duel.durationSec}" min="10" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-input" name="status"><option value="live" ${duel.status==="live"?"selected":""}>Live</option><option value="scheduled" ${duel.status==="scheduled"?"selected":""}>Scheduled</option><option value="completed" ${duel.status==="completed"?"selected":""}>Completed</option><option value="flagged" ${duel.status==="flagged"?"selected":""}>Flagged</option></select></div></div>
+      <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" ${duel.verified?"checked":""} /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Verified</span></label></div>
+    `, async (data) => {
+      const obj = {
+        playerA: data.playerA, playerB: data.playerB, city: data.city,
+        targetReps: Number(data.targetReps), durationSec: Number(data.durationSec),
+        status: data.status, verified: data.verified === "on"
+      };
+      await saveDuel(data.id, obj);
+    });
+  }
+
+  /* --- Event Listeners --- */
+  adminLoginForm?.addEventListener("submit", e => { e.preventDefault(); doAdminLogin(adminLoginForm.email.value.trim(), adminLoginForm.password.value); });
+  adminSignOut?.addEventListener("click", doAdminSignOut);
+  adminNavItems.forEach(item => item.addEventListener("click", () => loadView(item.dataset.view)));
+  adminModalClose?.addEventListener("click", closeModal);
+  adminModalCancel?.addEventListener("click", closeModal);
+  adminModalBackdrop?.addEventListener("click", closeModal);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !adminModal.hidden) closeModal(); });
+
+  $("#btnSeedData")?.addEventListener("click", async () => { if (confirm("Seed default data? This will overwrite existing data.")) { const { seedDefaultData } = await import("./firebase-client.js"); await seedDefaultData(); showToast("Seeded!"); loadOverview(); } });
+  $("#btnRefreshOverview")?.addEventListener("click", loadOverview);
+  $("#btnWaitlistQuickAdd")?.addEventListener("click", async () => { const email = $("#waitlistQuickAddEmail").value.trim(); if (!email) return; const { waitlistQuickAdd } = await import("./firebase-client.js"); await waitlistQuickAdd(email); showToast("Added"); $("#waitlistQuickAddEmail").value = ""; loadWaitlist(); });
+  $("#btnWaitlistBulkInvite")?.addEventListener("click", async () => { const { waitlistBulkInvite } = await import("./firebase-client.js"); const res = await waitlistBulkInvite(); showToast(`Invited ${res.updated} users`); loadWaitlist(); });
+  $("#btnRefreshWaitlist")?.addEventListener("click", loadWaitlist);
+  $("#leaderboardPeriod")?.addEventListener("change", loadLeaderboard);
+  $("#btnLeaderboardAdd")?.addEventListener("click", () => openModal("Add Leaderboard Entry", `
+    <div class="form-row"><div class="form-group"><label class="form-label">Period</label><select class="form-input" name="period"><option value="week">Week</option><option value="all">All Time</option></select></div><div class="form-group"><label class="form-label">Initials</label><input class="form-input" name="initials" maxlength="3" required /></div></div>
+    <div class="form-group"><label class="form-label">Name</label><input class="form-input" name="name" required /></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">City</label><input class="form-input" name="city" /></div><div class="form-group"><label class="form-label">Win %</label><input class="form-input" name="winPct" type="number" min="0" max="100" value="0" /></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Streak</label><input class="form-input" name="streak" type="number" min="0" value="0" /></div><div class="form-group"><label class="form-label">Reps</label><input class="form-input" name="reps" type="number" min="0" value="0" /></div></div>
+  `, async (data) => { const { saveLeaderboardEntry } = await import("./firebase-client.js"); await saveLeaderboardEntry(data.period, "", { initials: data.initials.toUpperCase(), name: data.name, city: data.city.toUpperCase(), winPct: Number(data.winPct), streak: Number(data.streak), reps: Number(data.reps) }); }));
+  $("#btnRefreshLeaderboard")?.addEventListener("click", loadLeaderboard);
+  $("#btnDuelAdd")?.addEventListener("click", () => openModal("Add Duel", `
+    <div class="form-row"><div class="form-group"><label class="form-label">Player A</label><input class="form-input" name="playerA" required /></div><div class="form-group"><label class="form-label">Player B</label><input class="form-input" name="playerB" required /></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">City</label><input class="form-input" name="city" /></div><div class="form-group"><label class="form-label">Target Reps</label><input class="form-input" name="targetReps" type="number" min="1" value="50" /></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Duration (sec)</label><input class="form-input" name="durationSec" type="number" min="10" value="90" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-input" name="status"><option value="scheduled">Scheduled</option><option value="live">Live</option><option value="completed">Completed</option></select></div></div>
+    <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Verified</span></label></div>
+  `, async (data) => { const { saveDuel } = await import("./firebase-client.js"); await saveDuel("", { playerA: data.playerA, playerB: data.playerB, city: data.city.toUpperCase(), targetReps: Number(data.targetReps), durationSec: Number(data.durationSec), status: data.status, verified: data.verified === "on" }); }));
+  $("#btnRefreshDuels")?.addEventListener("click", loadDuels);
+  $("#btnAnnDisable")?.addEventListener("click", async () => { const { saveAnnouncement } = await import("./firebase-client.js"); await saveAnnouncement({ enabled: false }); showToast("Disabled"); loadAnnouncement(); });
+  $("#announcementForm")?.addEventListener("submit", async e => { e.preventDefault(); const { saveAnnouncement } = await import("./firebase-client.js"); const formData = new FormData(e.target); const obj = Object.fromEntries(formData); obj.enabled = obj.enabled === "on"; await saveAnnouncement(obj); showToast("Saved"); });
+  $("#controlsForm")?.addEventListener("submit", async e => { e.preventDefault(); const { saveControls } = await import("./firebase-client.js"); const formData = new FormData(e.target); const obj = Object.fromEntries(formData); Object.keys(obj).forEach(k => { obj[k] = obj[k] === "on"; }); await saveControls(obj); showToast("Saved"); });
+
+  /* --- Init --- */
+  document.addEventListener("DOMContentLoaded", async () => {
+    await checkAuth();
   });
-}
 
-async function initAdmin() {
-  initTabs();
-  initWaitlistEvents();
-  initLeaderboardEvents();
-  initPricingEvents();
-  initSiteEvents();
-  initAuth();
-  renderPricingEditor();
-
-  const health = await checkAdminHealth();
-  updateConnectionUI(health);
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initAdmin);
-} else {
-  initAdmin();
-}
+  function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+})();

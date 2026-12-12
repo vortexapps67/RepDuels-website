@@ -7,7 +7,10 @@ function getEnv() {
   const apiKey = String(process.env.FIREBASE_API_KEY || "").trim();
   const databaseUrl = String(process.env.FIREBASE_DATABASE_URL || "").trim().replace(/\/+$/, "");
   const databaseSecret = String(process.env.FIREBASE_DATABASE_SECRET || "").trim();
-  const adminEmails = String(process.env.ADMIN_EMAILS || "")
+  const adminEmails = String(
+    process.env.ADMIN_EMAILS ||
+      "akshanshsinha890@gmail.com,ctrlquest18@gmail.com,aaravgaming006@gmail.com"
+  )
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);

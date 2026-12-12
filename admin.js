@@ -73,6 +73,26 @@
     }
   }
 
+  const adminGoogleBtn = document.getElementById("adminGoogleBtn");
+  if (adminGoogleBtn) {
+    adminGoogleBtn.addEventListener("click", async () => {
+      adminGoogleBtn.disabled = true;
+      try {
+        const { signInWithGoogle } = await import("./firebase-client.js");
+        const user = await signInWithGoogle();
+        if (user && user.email) {
+          showDashboard(user.email);
+        } else {
+          showToast("Google sign-in failed", "error");
+        }
+      } catch (err) {
+        showToast(err.message || "Google sign-in failed", "error");
+      } finally {
+        adminGoogleBtn.disabled = false;
+      }
+    });
+  }
+
   async function doAdminSignOut() {
     const { signOutAdmin } = await import("./firebase-client.js");
     await signOutAdmin();

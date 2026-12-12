@@ -354,7 +354,7 @@
     setTimeout(() => { adminModal.hidden = true; adminModalBackdrop.hidden = true; }, 300);
   }
 
-  function openDuelModal(id) {
+  async function openDuelModal(id) {
     const { fetchAdminOverview, saveDuel } = await import("./firebase-client.js");
     const data = await fetchAdminOverview();
     const duel = data.duels?.find(d => d.id === id);
@@ -364,7 +364,7 @@
       <div class="form-row"><div class="form-group"><label class="form-label">Player A</label><input class="form-input" name="playerA" value="${escapeHtml(duel.playerA)}" required /></div><div class="form-group"><label class="form-label">Player B</label><input class="form-input" name="playerB" value="${escapeHtml(duel.playerB)}" required /></div></div>
       <div class="form-row"><div class="form-group"><label class="form-label">City</label><input class="form-input" name="city" value="${escapeHtml(duel.city)}" /></div><div class="form-group"><label class="form-label">Target Reps</label><input class="form-input" name="targetReps" type="number" value="${duel.targetReps}" min="1" /></div></div>
       <div class="form-row"><div class="form-group"><label class="form-label">Duration (sec)</label><input class="form-input" name="durationSec" type="number" value="${duel.durationSec}" min="10" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-input" name="status"><option value="live" ${duel.status==="live"?"selected":""}>Live</option><option value="scheduled" ${duel.status==="scheduled"?"selected":""}>Scheduled</option><option value="completed" ${duel.status==="completed"?"selected":""}>Completed</option><option value="flagged" ${duel.status==="flagged"?"selected":""}>Flagged</option></select></div></div>
-      <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" ${duel.verified?"checked":""} /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Verified</span></label></div>
+      <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" ${duel.verified?"checked":""} /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="checkbox-label">Verified</span></label></div>
     `, async (data) => {
       const obj = {
         playerA: data.playerA, playerB: data.playerB, city: data.city,

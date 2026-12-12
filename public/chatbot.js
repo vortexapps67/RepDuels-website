@@ -45,17 +45,21 @@
         width: 56px;
         height: 56px;
         border-radius: 50%;
-        background: #d9350b;
-        color: #fff;
-        border: none;
+        background: var(--accent, #C23A1B);
+        color: var(--accent-fg, #FBF7EF);
+        border: 1px solid rgba(23, 20, 15, 0.14);
         cursor: pointer;
-        box-shadow: 0 4px 20px rgba(217,53,11,0.3);
+        box-shadow: var(--shadow-lg, 0 22px 50px -24px rgba(23, 20, 15, 0.32));
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.2s, box-shadow 0.2s;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.2s ease, box-shadow 0.2s ease;
       }
-      .rd-chatbot-toggle:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(217,53,11,0.4); }
+      @media (hover: hover) and (pointer: fine) {
+        .rd-chatbot-toggle:hover { transform: scale(1.05); background: var(--accent-hover, #9C2D12); }
+      }
+      .rd-chatbot-toggle:active { transform: scale(0.96); }
       .rd-chatbot-toggle svg { width: 24px; height: 24px; }
 
       .rd-chatbot-window {
@@ -63,38 +67,42 @@
         bottom: 160px;
         right: 20px;
         z-index: 9999;
-        width: 360px;
+        width: min(360px, calc(100vw - 32px));
         max-height: 500px;
-        background: #fff;
-        border-radius: 16px;
-        box-shadow: 0 12px 40px rgba(0,0,0,0.15);
-        border: 1px solid #e5e5e5;
+        background: var(--card, #FAF6ED);
+        color: var(--ink, #17140F);
+        border-radius: var(--radius-lg, 4px);
+        box-shadow: var(--shadow-2xl, 0 48px 90px -40px rgba(23, 20, 15, 0.5));
+        border: 1px solid var(--line, #D7CCB8);
         display: none;
         flex-direction: column;
         overflow: hidden;
-        font-family: system-ui, -apple-system, sans-serif;
+        font-family: var(--font-body, "Inter", system-ui, sans-serif);
       }
-      .rd-chatbot-window.open { display: flex; animation: rd-slide-up 0.25s ease-out; }
-      @keyframes rd-slide-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      .rd-chatbot-window.open { display: flex; animation: rd-slide-up 0.25s cubic-bezier(0.23, 1, 0.32, 1); }
+      @keyframes rd-slide-up { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
       .rd-chatbot-header {
         padding: 14px 16px;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--line, #D7CCB8);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #fafafa;
+        background: var(--paper-2, #ECE4D5);
       }
-      .rd-chatbot-title { font-weight: 600; font-size: 15px; color: #1a1a1a; }
+      .rd-chatbot-title { font-family: var(--font-display, "Fraunces", Georgia, serif); font-weight: 600; font-size: 16px; color: var(--ink, #17140F); }
       .rd-chatbot-close {
         width: 32px; height: 32px; border: none; background: transparent;
-        border-radius: 8px; cursor: pointer; color: #666; display: flex; align-items: center; justify-content: center;
+        border-radius: var(--radius-sm, 2px); cursor: pointer; color: var(--muted, #5E5647); display: flex; align-items: center; justify-content: center;
       }
-      .rd-chatbot-close:hover { background: #f0f0f0; color: #1a1a1a; }
+      @media (hover: hover) and (pointer: fine) {
+        .rd-chatbot-close:hover { background: var(--paper-3, #E2D8C6); color: var(--ink, #17140F); }
+      }
 
       .rd-chatbot-messages {
         flex: 1;
         overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 16px;
         display: flex;
         flex-direction: column;
@@ -106,44 +114,48 @@
       .rd-msg-avatar {
         width: 28px; height: 28px; border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
-        flex-shrink: 0; font-size: 12px; font-weight: 600;
+        flex-shrink: 0; font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600;
       }
-      .rd-msg.user .rd-msg-avatar { background: #d9350b; color: #fff; }
-      .rd-msg.bot .rd-msg-avatar { background: #f0f0f0; color: #333; }
+      .rd-msg.user .rd-msg-avatar { background: var(--accent, #C23A1B); color: var(--accent-fg, #FBF7EF); }
+      .rd-msg.bot .rd-msg-avatar { background: var(--paper-2, #ECE4D5); color: var(--ink, #17140F); border: 1px solid var(--line, #D7CCB8); }
       .rd-msg-bubble {
         padding: 10px 14px;
-        border-radius: 14px;
+        border-radius: var(--radius-lg, 4px);
         font-size: 14px;
         line-height: 1.5;
         word-wrap: break-word;
       }
-      .rd-msg.user .rd-msg-bubble { background: #d9350b; color: #fff; border-bottom-right-radius: 4px; }
-      .rd-msg.bot .rd-msg-bubble { background: #f5f5f5; color: #1a1a1a; border-bottom-left-radius: 4px; }
+      .rd-msg.user .rd-msg-bubble { background: var(--ink, #17140F); color: var(--paper, #F3EDE2); }
+      .rd-msg.bot .rd-msg-bubble { background: var(--paper-2, #ECE4D5); color: var(--ink, #17140F); }
 
       .rd-chatbot-input-area {
         padding: 12px 16px;
-        border-top: 1px solid #f0f0f0;
-        background: #fafafa;
+        border-top: 1px solid var(--line, #D7CCB8);
+        background: var(--paper, #F3EDE2);
         display: flex;
         gap: 8px;
       }
       .rd-chatbot-input {
         flex: 1;
-        border: 1px solid #e0e0e0;
-        border-radius: 24px;
-        padding: 10px 16px;
+        background: var(--card, #FAF6ED);
+        color: var(--ink, #17140F);
+        border: 1px solid var(--line-strong, #BEB098);
+        border-radius: var(--radius-sm, 2px);
+        padding: 10px 14px;
         font-size: 14px;
         outline: none;
         transition: border-color 0.2s;
       }
-      .rd-chatbot-input:focus { border-color: #d9350b; }
+      .rd-chatbot-input:focus { border-color: var(--accent, #C23A1B); }
       .rd-chatbot-send {
-        width: 40px; height: 40px; border-radius: 50%;
-        background: #d9350b; color: #fff; border: none; cursor: pointer;
+        width: 40px; height: 40px; border-radius: var(--radius-sm, 2px);
+        background: var(--accent, #C23A1B); color: var(--accent-fg, #FBF7EF); border: none; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
-        transition: background 0.2s;
+        transition: background-color 0.2s;
       }
-      .rd-chatbot-send:hover { background: #b82d09; }
+      @media (hover: hover) and (pointer: fine) {
+        .rd-chatbot-send:hover { background: var(--accent-hover, #9C2D12); }
+      }
       .rd-chatbot-send:disabled { opacity: 0.5; cursor: not-allowed; }
 
       .rd-chatbot-suggestions {
@@ -153,21 +165,24 @@
         gap: 6px;
       }
       .rd-suggestion {
-        background: #f0f0f0;
-        border: none;
-        border-radius: 16px;
-        padding: 6px 12px;
-        font-size: 12px;
-        color: #333;
+        background: var(--paper-2, #ECE4D5);
+        border: 1px solid var(--line, #D7CCB8);
+        border-radius: var(--radius-sm, 2px);
+        padding: 6px 10px;
+        font-family: var(--font-mono, monospace);
+        font-size: 11px;
+        color: var(--ink, #17140F);
         cursor: pointer;
-        transition: background 0.2s;
+        transition: background-color 0.2s, border-color 0.2s;
       }
-      .rd-suggestion:hover { background: #e0e0e0; }
+      @media (hover: hover) and (pointer: fine) {
+        .rd-suggestion:hover { background: var(--accent-soft, #F2D9CB); border-color: var(--accent, #C23A1B); }
+      }
 
       .rd-typing { display: flex; gap: 4px; padding: 8px 0; }
       .rd-typing span {
         width: 6px; height: 6px; border-radius: 50%;
-        background: #d9350b; opacity: 0.6;
+        background: var(--accent, #C23A1B); opacity: 0.6;
         animation: rd-bounce 1.4s infinite ease-in-out both;
       }
       .rd-typing span:nth-child(1) { animation-delay: -0.32s; }

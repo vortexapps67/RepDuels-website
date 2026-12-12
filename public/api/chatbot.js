@@ -5,6 +5,25 @@
 
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 15;
+const rateLimitMap = new Map();
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+  if (!entry || now - entry.windowStart > RATE_LIMIT_WINDOW_MS) {
+    rateLimitMap.set(ip, { windowStart: now, count: 1 });
+    return { allowed: true, retryAfterSec: 0 };
+  }
+  if (entry.count >= RATE_LIMIT_MAX_REQUESTS) {
+    const retryAfterSec = Math.ceil((RATE_LIMIT_WINDOW_MS - (now - entry.windowStart)) / 1000);
+    return { allowed: false, retryAfterSec };
+  }
+  entry.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
+
 const SYSTEM_PROMPT = `You are RepDuels Assistant, a concise helpful guide for the RepDuels push-up duel platform.
 Keep responses under 80 words. Be encouraging and informative.
 Know the basics: RepDuels is 1v1 live push-up duels with AI form verification, ELO rankings, global leaderboards, and fair matchmaking.
@@ -15,6 +34,18 @@ For detailed help, direct to FAQ or support email.`;
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  const clientIp =
+    (req.headers["x-forwarded-for"] || "").toString().split(",")[0].trim() ||
+    req.socket?.remoteAddress ||
+    "unknown";
+  const rate = checkRateLimit(clientIp);
+  if (!rate.allowed) {
+    res.setHeader("Retry-After", String(rate.retryAfterSec));
+    return res.status(429).json({
+      error: `Rate limit exceeded. Please wait ${rate.retryAfterSec}s before sending another message.`,
+    });
   }
 
   const apiKey = process.env.NVIDIA_API_KEY;
@@ -49,7 +80,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "nvidia/nemotron-3-ultra",
+        model: "nvidia/nemotron-3.5-bolt-e4b",
         messages,
         temperature: 0.4,
         max_tokens: 180,

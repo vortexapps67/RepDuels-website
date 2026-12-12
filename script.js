@@ -6,54 +6,9 @@
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* --- Immediate Preloader Failsafe --- */
-  (function initPreloaderNow() {
-    const preloader = $("#preloader");
-    if (!preloader) {
-      document.documentElement.classList.remove("intro");
-      document.body.classList.add("loaded");
-      return;
-    }
-    const fill = $("#preloaderFill");
-    const pct = $("#preloaderPct");
-    const stripe = $("#preloaderStripe");
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      document.documentElement.classList.remove("intro");
-      document.body.classList.add("loaded");
-      preloader.classList.add("done");
-      setTimeout(() => { try { preloader.remove(); } catch (_) {} }, 900);
-    };
-    if (reduced || !fill || !pct) {
-      finish();
-      return;
-    }
-    const start = performance.now();
-    const duration = 800;
-    const step = (now) => {
-      try {
-        const p = Math.min((now - start) / duration, 1);
-        const value = Math.round((1 - Math.pow(1 - p, 3)) * 100);
-        fill.style.width = value + "%";
-        pct.textContent = String(value).padStart(2, "0");
-        if (stripe) stripe.style.transform = "scaleX(" + value / 100 + ")";
-        if (p < 1) { requestAnimationFrame(step); return; }
-        finish();
-      } catch (_) {
-        finish();
-      }
-    };
-    requestAnimationFrame(step);
-    setTimeout(finish, 2500);
-  })();
-
-  /* --- Native Smooth Scroll (Lenis disabled to guarantee native scroll) --- */
-  let lenis = null;
-
   /* --- Ambient Cursor Glow --- */
-  if (window.matchMedia("(pointer: fine)").matches && !reduced) {
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (canHover && !reduced) {
     window.addEventListener("pointermove", (event) => {
       document.body.style.setProperty("--mx", event.clientX + "px");
       document.body.style.setProperty("--my", event.clientY + "px");
@@ -62,27 +17,51 @@
 
   /* --- Scroll Progress & Header --- */
   const header = $(".site-header");
-  const progressBar = document.createElement("div");
-  progressBar.className = "scroll-progress";
-  progressBar.id = "scrollProgress";
-  document.body.appendChild(progressBar);
+  let progressBar = $("#scrollProgress");
+  if (!progressBar) {
+    progressBar = document.createElement("div");
+    progressBar.className = "scroll-progress";
+    progressBar.id = "scrollProgress";
+    progressBar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(progressBar);
+  }
 
   function updateProgress() {
     const current = window.scrollY;
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    progressBar.style.width = (max > 0 ? (current / max) * 100 : 0) + "%";
+    const p = max > 0 ? Math.min(1, Math.max(0, current / max)) : 0;
+    progressBar.style.width = (p * 100) + "%";
     document.documentElement.style.setProperty("--scroll", String(current));
+    document.documentElement.style.setProperty("--scroll-p", p.toFixed(4));
     if (header) header.classList.toggle("scrolled", current > 18);
     updateParallax();
     updateTrace(current);
     updateSequence(current);
   }
 
+  /* --- Lenis Smooth Scroll --- */
+  let lenis = null;
+  try {
+    if (typeof Lenis !== "undefined" && !reduced) {
+      lenis = new Lenis({
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
+        touchMultiplier: 1.15,
+      });
+      const raf = (time) => {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      };
+      requestAnimationFrame(raf);
+    }
+  } catch (e) {
+    console.warn("[RepDuels] Lenis failed to initialize:", e);
+    lenis = null;
+  }
+
   const parallaxItems = $$("[data-parallax]");
-  if (lenis) lenis.on("scroll", updateProgress);
-  else window.addEventListener("scroll", updateProgress, { passive: true });
-  window.addEventListener("resize", updateProgress);
-  updateProgress();
 
   /* --- Parallax Elements --- */
   function updateParallax() {
@@ -167,6 +146,11 @@
       else window.scrollTo({ top: target, behavior: "smooth" });
     });
   });
+
+  if (lenis) lenis.on("scroll", updateProgress);
+  else window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("resize", updateProgress);
+  updateProgress();
 
   /* --- Scroll-triggered Entrances --- */
   $$(".page-hero .rise, .home-hero .rise").forEach(el => el.classList.add("in"));
@@ -278,10 +262,21 @@
   const toggle = $("#menuToggle");
   const links = $("#navLinks");
   if (toggle && links) {
-    function closeMenu() { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
-    toggle.addEventListener("click", () => { const open = links.classList.toggle("open"); toggle.setAttribute("aria-expanded", String(open)); });
-    $$("#navLinks a").forEach(link => link.addEventListener("click", closeMenu));
-    window.addEventListener("resize", () => { if (window.innerWidth > 900) closeMenu(); });
+    function closeMenu(restoreFocus = false) {
+      if (!links.classList.contains("open")) return;
+      links.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      if (restoreFocus) toggle.focus();
+    }
+    toggle.addEventListener("click", () => {
+      const open = links.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    $$("#navLinks a").forEach(link => link.addEventListener("click", () => closeMenu(false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu(true);
+    });
+    window.addEventListener("resize", () => { if (window.innerWidth > 1024) closeMenu(false); });
   }
 
   /* --- Leaderboard Tabs --- */
@@ -321,7 +316,8 @@
 
   /* --- Mobile Navigation Dock --- */
   (function initMobileDock() {
-    if (document.getElementById("mobileDock")) return;
+    const dock = document.getElementById("mobileDock");
+    if (!dock || dock.children.length > 0) return;
     const path = window.location.pathname.split("/").pop() || "index.html";
     const items = [
       { href: "index.html", label: "Home" },
@@ -330,12 +326,10 @@
       { href: "pricing.html", label: "Pricing" },
       { href: "app.html", label: "App", accent: true },
     ];
-    const dock = document.getElementById("mobileDock");
-    if (!dock) return;
     dock.innerHTML = items.map(item => {
       const isActive = path === item.href || (path === "" && item.href === "index.html");
       const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""].filter(Boolean).join(" ");
-      return `<a class="${cls}" href="${item.href}"><span>${item.label}</span></a>`;
+      return `<a class="${cls}" href="${item.href}"${isActive ? ' aria-current="page"' : ""}><span>${item.label}</span></a>`;
     }).join("");
   })();
 
@@ -347,19 +341,35 @@
   const authModalClose = $("#authModalClose");
   const authTabs = $$(".auth-tab");
   const signinForm = $("#signinForm");
-  const signupForm = $("#signupForm");
+  const authSignupForm = $("#authSignupForm");
   const switchToSignup = $("#switchToSignup");
   const googleSignIn = $("#googleSignIn");
   const forgotPasswordLink = $("#forgotPasswordLink");
 
   // Toast system
-  const toastContainer = $("#toastContainer");
+  function getToastContainer() {
+    let container = $("#toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.className = "toast-container";
+      container.id = "toastContainer";
+      container.setAttribute("aria-live", "polite");
+      document.body.appendChild(container);
+    }
+    return container;
+  }
   function showToast(message, type = "default") {
+    const container = getToastContainer();
     const toast = document.createElement("div");
     toast.className = `toast ${type}`;
     toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-    toastContainer.appendChild(toast);
-    setTimeout(() => { toast.style.animation = "slideIn 0.3s ease-out reverse"; setTimeout(() => toast.remove(), 300); }, 4000);
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(12px)";
+      toast.style.transition = "opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 220ms cubic-bezier(0.23, 1, 0.32, 1)";
+      setTimeout(() => toast.remove(), 240);
+    }, 4000);
   }
 
   function escapeHtml(str) {
@@ -367,6 +377,7 @@
   }
 
   function openAuthModal(tab = "signin") {
+    if (!authModal || !authBackdrop) { window.location.href = "app.html"; return; }
     authModal.hidden = false;
     authBackdrop.hidden = false;
     document.body.style.overflow = "hidden";
@@ -375,25 +386,27 @@
   }
 
   function closeAuthModal() {
+    if (!authModal || !authBackdrop) return;
     authModal.classList.remove("open");
     authBackdrop.classList.remove("open");
     document.body.style.overflow = "";
     setTimeout(() => { authModal.hidden = true; authBackdrop.hidden = true; }, 300);
-    signinForm.reset();
-    signupForm.reset();
+    signinForm?.reset();
+    authSignupForm?.reset();
     $$(".form-input").forEach(el => el.classList.remove("error"));
   }
 
   function switchAuthTab(tab) {
     authTabs.forEach(t => { const active = t.dataset.tab === tab; t.classList.toggle("active", active); t.setAttribute("aria-selected", String(active)); });
-    if (tab === "signin") { signinForm.hidden = false; signupForm.hidden = true; }
-    else { signinForm.hidden = true; signupForm.hidden = false; }
+    if (!signinForm || !authSignupForm) return;
+    if (tab === "signin") { signinForm.hidden = false; authSignupForm.hidden = true; }
+    else { signinForm.hidden = true; authSignupForm.hidden = false; }
   }
 
   authTabs.forEach(tab => tab.addEventListener("click", () => switchAuthTab(tab.dataset.tab)));
   authModalClose?.addEventListener("click", closeAuthModal);
   authBackdrop?.addEventListener("click", closeAuthModal);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !authModal.hidden) closeAuthModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && authModal && !authModal.hidden) closeAuthModal(); });
 
   switchToSignup?.addEventListener("click", e => { e.preventDefault(); switchAuthTab("signup"); });
 
@@ -420,7 +433,8 @@
 
   async function handleSignUp(e) {
     e.preventDefault();
-    const btn = signupForm.querySelector('button[type="submit"]');
+    if (!authSignupForm) return;
+    const btn = authSignupForm.querySelector('button[type="submit"]');
     const displayName = $("#signupDisplayName").value.trim();
     const email = $("#signupEmail").value.trim();
     const password = $("#signupPassword").value;
@@ -466,22 +480,23 @@
   }
 
   signinForm?.addEventListener("submit", handleSignIn);
-  signupForm?.addEventListener("submit", handleSignUp);
+  authSignupForm?.addEventListener("submit", handleSignUp);
   googleSignIn?.addEventListener("click", handleGoogleSignIn);
   forgotPasswordLink?.addEventListener("click", handleForgotPassword);
 
-  // Listen for auth state changes
-  if (typeof onAuthStateChange === "function") {
-    onAuthStateChange(user => {
-      currentUser = user;
-      updateUIForAuth(user);
-    });
-  } else {
-    // Fallback: check stored session
+  // Hydrate Firebase client & auth state when served over HTTP(S)
+  if (window.location.protocol !== "file:") {
     import("./firebase-client.js")
       .then(({ getCurrentUser }) => {
-        const user = getCurrentUser();
-        if (user) updateUIForAuth(user);
+        if (typeof onAuthStateChange === "function") {
+          onAuthStateChange(user => {
+            currentUser = user;
+            updateUIForAuth(user);
+          });
+        } else if (typeof getCurrentUser === "function") {
+          const user = getCurrentUser();
+          if (user) updateUIForAuth(user);
+        }
       })
       .catch(() => {});
   }
@@ -508,10 +523,10 @@
   // Expose openAuthModal globally for CTA buttons
   window.openAuthModal = openAuthModal;
 
-  // Add auth triggers to CTA buttons
+  // Add auth triggers to CTA buttons (only intercept when an auth modal exists on this page)
   $$('a[href="app.html"]').forEach(link => {
     link.addEventListener("click", e => {
-      if (!currentUser) {
+      if (!currentUser && authModal) {
         e.preventDefault();
         openAuthModal("signup");
       }

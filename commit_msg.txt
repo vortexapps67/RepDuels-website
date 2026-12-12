@@ -1,1 +1,1 @@
-Update Node.js to 26.x for Vercel  
+Fix preloader stuck at 0 - robust error handling and fallback  

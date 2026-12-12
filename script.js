@@ -259,7 +259,7 @@
       // Skip animation if reduced motion or elements missing
       finishPreloader();
     } else {
-      if (lenis) lenis.stop();
+      // Native scroll remains enabled
       const start = performance.now();
       const duration = 800;
 

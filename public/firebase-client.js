@@ -48,9 +48,9 @@ async function apiJson(path, options = {}) {
   return data;
 }
 
-function getStoredAdminSession() {
+export function getStoredAdminSession() {
   try {
-    const raw = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed?.idToken && parsed?.email) return parsed;
@@ -60,8 +60,8 @@ function getStoredAdminSession() {
 
 function setStoredAdminSession(session) {
   try {
-    if (session) sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
-    else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    if (session) localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(ADMIN_SESSION_KEY);
   } catch { }
 }
 

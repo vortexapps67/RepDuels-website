@@ -38,6 +38,12 @@
   /* --- Auth --- */
   async function checkAuth() {
     const { getStoredAdminSession, onAdminAuth } = await import("./firebase-client.js");
+    onAdminAuth(user => {
+      if (!user) {
+        adminDashboard.hidden = true;
+        adminLogin.hidden = false;
+      }
+    });
     const session = getStoredAdminSession();
     if (session) {
       showDashboard(session.email);
@@ -376,9 +382,22 @@
   }
 
   /* --- Event Listeners --- */
+  const sidebar = $(".admin-sidebar");
+  const sidebarToggle = $("#adminSidebarToggle");
+  sidebarToggle?.addEventListener("click", () => {
+    const open = sidebar?.classList.toggle("open");
+    sidebarToggle.setAttribute("aria-expanded", String(!!open));
+  });
+
   adminLoginForm?.addEventListener("submit", e => { e.preventDefault(); doAdminLogin(adminLoginForm.email.value.trim(), adminLoginForm.password.value); });
   adminSignOut?.addEventListener("click", doAdminSignOut);
-  adminNavItems.forEach(item => item.addEventListener("click", () => loadView(item.dataset.view)));
+  adminNavItems.forEach(item => item.addEventListener("click", () => {
+    loadView(item.dataset.view);
+    if (sidebar?.classList.contains("open")) {
+      sidebar.classList.remove("open");
+      sidebarToggle?.setAttribute("aria-expanded", "false");
+    }
+  }));
   adminModalClose?.addEventListener("click", closeModal);
   adminModalCancel?.addEventListener("click", closeModal);
   adminModalBackdrop?.addEventListener("click", closeModal);
@@ -401,7 +420,7 @@
     <div class="form-row"><div class="form-group"><label class="form-label">Player A</label><input class="form-input" name="playerA" required /></div><div class="form-group"><label class="form-label">Player B</label><input class="form-input" name="playerB" required /></div></div>
     <div class="form-row"><div class="form-group"><label class="form-label">City</label><input class="form-input" name="city" /></div><div class="form-group"><label class="form-label">Target Reps</label><input class="form-input" name="targetReps" type="number" min="1" value="50" /></div></div>
     <div class="form-row"><div class="form-group"><label class="form-label">Duration (sec)</label><input class="form-input" name="durationSec" type="number" min="10" value="90" /></div><div class="form-group"><label class="form-label">Status</label><select class="form-input" name="status"><option value="scheduled">Scheduled</option><option value="live">Live</option><option value="completed">Completed</option></select></div></div>
-    <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Verified</span></label></div>
+    <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="checkbox-label">Verified</span></label></div>
   `, async (data) => { const { saveDuel } = await import("./firebase-client.js"); await saveDuel("", { playerA: data.playerA, playerB: data.playerB, city: data.city.toUpperCase(), targetReps: Number(data.targetReps), durationSec: Number(data.durationSec), status: data.status, verified: data.verified === "on" }); }));
   $("#btnRefreshDuels")?.addEventListener("click", loadDuels);
   $("#btnAnnDisable")?.addEventListener("click", async () => { const { saveAnnouncement } = await import("./firebase-client.js"); await saveAnnouncement({ enabled: false }); showToast("Disabled"); loadAnnouncement(); });
@@ -409,9 +428,11 @@
   $("#controlsForm")?.addEventListener("submit", async e => { e.preventDefault(); const { saveControls } = await import("./firebase-client.js"); const formData = new FormData(e.target); const obj = Object.fromEntries(formData); Object.keys(obj).forEach(k => { obj[k] = obj[k] === "on"; }); await saveControls(obj); showToast("Saved"); });
 
   /* --- Init --- */
-  document.addEventListener("DOMContentLoaded", async () => {
-    await checkAuth();
-  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { checkAuth(); });
+  } else {
+    checkAuth();
+  }
 
   function escapeHtml(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 })();

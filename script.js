@@ -8,16 +8,21 @@
 
   /* --- Lenis Smooth Scroll --- */
   let lenis = null;
-  if (typeof Lenis !== "undefined" && !reduced) {
-    lenis = new Lenis({
-      autoRaf: true,
-      anchors: true,
-      duration: 1.1,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.15,
-    });
+  try {
+    if (typeof Lenis !== "undefined" && !reduced) {
+      lenis = new Lenis({
+        autoRaf: true,
+        anchors: true,
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
+        touchMultiplier: 1.15,
+      });
+    }
+  } catch (e) {
+    console.warn("[RepDuels] Lenis failed to initialize:", e);
+    lenis = null;
   }
 
   /* --- Ambient Cursor Glow --- */
@@ -190,6 +195,10 @@
   /* --- Preloader --- */
   const preloader = $("#preloader");
   if (preloader) {
+    const fill = $("#preloaderFill");
+    const pct = $("#preloaderPct");
+    const stripe = $("#preloaderStripe");
+
     const clear = () => {
       document.documentElement.classList.remove("intro");
       document.body.classList.add("loaded");
@@ -197,31 +206,40 @@
       startCounters();
     };
 
-    if (reduced) {
+    const finishPreloader = () => {
       clear();
-      preloader.remove();
+      preloader.classList.add("done");
+      setTimeout(() => { try { preloader.remove(); } catch (_) {} }, 900);
+    };
+
+    if (reduced || !fill || !pct) {
+      // Skip animation if reduced motion or elements missing
+      finishPreloader();
     } else {
       if (lenis) lenis.stop();
-      const fill = $("#preloaderFill");
-      const pct = $("#preloaderPct");
-      const stripe = $("#preloaderStripe");
       const start = performance.now();
       const duration = 800;
 
       const step = (now) => {
-        const p = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const value = Math.round(eased * 100);
-        if (fill) fill.style.width = value + "%";
-        if (pct) pct.textContent = String(value).padStart(2, "0");
-        if (stripe) stripe.style.transform = "scaleX(" + value / 100 + ")";
+        try {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          const value = Math.round(eased * 100);
+          if (fill) fill.style.width = value + "%";
+          if (pct) pct.textContent = String(value).padStart(2, "0");
+          if (stripe) stripe.style.transform = "scaleX(" + value / 100 + ")";
 
-        if (p < 1) { requestAnimationFrame(step); return; }
-        clear();
-        preloader.classList.add("done");
-        setTimeout(() => preloader.remove(), 900);
+          if (p < 1) { requestAnimationFrame(step); return; }
+          finishPreloader();
+        } catch (e) {
+          console.warn("[RepDuels] Preloader error:", e);
+          finishPreloader();
+        }
       };
       requestAnimationFrame(step);
+
+      // Safety timeout: force finish after 3 seconds
+      setTimeout(finishPreloader, 3000);
     }
   } else {
     document.documentElement.classList.remove("intro");

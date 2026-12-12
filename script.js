@@ -49,24 +49,8 @@
     setTimeout(finish, 2500);
   })();
 
-  /* --- Lenis Smooth Scroll --- */
+  /* --- Native Smooth Scroll (Lenis disabled to guarantee native scroll) --- */
   let lenis = null;
-  try {
-    if (typeof Lenis !== "undefined" && !reduced) {
-      lenis = new Lenis({
-        autoRaf: true,
-        anchors: true,
-        duration: 1.1,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        wheelMultiplier: 0.9,
-        touchMultiplier: 1.15,
-      });
-    }
-  } catch (e) {
-    console.warn("[RepDuels] Lenis failed to initialize:", e);
-    lenis = null;
-  }
 
   /* --- Ambient Cursor Glow --- */
   if (window.matchMedia("(pointer: fine)").matches && !reduced) {

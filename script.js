@@ -94,13 +94,13 @@
     updateSequence(current);
   }
 
+  const parallaxItems = $$("[data-parallax]");
   if (lenis) lenis.on("scroll", updateProgress);
   else window.addEventListener("scroll", updateProgress, { passive: true });
   window.addEventListener("resize", updateProgress);
   updateProgress();
 
   /* --- Parallax Elements --- */
-  const parallaxItems = $$("[data-parallax]");
   function updateParallax() {
     if (reduced || !parallaxItems.length) return;
     const half = window.innerHeight / 2;

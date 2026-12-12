@@ -307,7 +307,7 @@
     if (!dock) return;
     dock.innerHTML = items.map(item => {
       const isActive = path === item.href || (path === "" && item.href === "index.html");
-      const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent : ""].filter(Boolean).join(" ");
+      const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""].filter(Boolean).join(" ");
       return `<a class="${cls}" href="${item.href}"><span>${item.label}</span></a>`;
     }).join("");
   })();
@@ -451,9 +451,12 @@
     });
   } else {
     // Fallback: check stored session
-    const { getCurrentUser } = await import("./firebase-client.js").catch(() => ({ getCurrentUser: () => null }));
-    const user = getCurrentUser();
-    if (user) updateUIForAuth(user);
+    import("./firebase-client.js")
+      .then(({ getCurrentUser }) => {
+        const user = getCurrentUser();
+        if (user) updateUIForAuth(user);
+      })
+      .catch(() => {});
   }
 
   function updateUIForAuth(user) {

@@ -6,6 +6,49 @@
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* --- Immediate Preloader Failsafe --- */
+  (function initPreloaderNow() {
+    const preloader = $("#preloader");
+    if (!preloader) {
+      document.documentElement.classList.remove("intro");
+      document.body.classList.add("loaded");
+      return;
+    }
+    const fill = $("#preloaderFill");
+    const pct = $("#preloaderPct");
+    const stripe = $("#preloaderStripe");
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      document.documentElement.classList.remove("intro");
+      document.body.classList.add("loaded");
+      preloader.classList.add("done");
+      setTimeout(() => { try { preloader.remove(); } catch (_) {} }, 900);
+    };
+    if (reduced || !fill || !pct) {
+      finish();
+      return;
+    }
+    const start = performance.now();
+    const duration = 800;
+    const step = (now) => {
+      try {
+        const p = Math.min((now - start) / duration, 1);
+        const value = Math.round((1 - Math.pow(1 - p, 3)) * 100);
+        fill.style.width = value + "%";
+        pct.textContent = String(value).padStart(2, "0");
+        if (stripe) stripe.style.transform = "scaleX(" + value / 100 + ")";
+        if (p < 1) { requestAnimationFrame(step); return; }
+        finish();
+      } catch (_) {
+        finish();
+      }
+    };
+    requestAnimationFrame(step);
+    setTimeout(finish, 2500);
+  })();
+
   /* --- Lenis Smooth Scroll --- */
   let lenis = null;
   try {

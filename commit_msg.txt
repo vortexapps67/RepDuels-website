@@ -1,1 +1,1 @@
-Fix preloader stuck at 0 - robust error handling and fallback  
+Fix preloader robustness + build output  

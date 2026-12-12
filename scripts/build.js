@@ -49,8 +49,8 @@ for (const file of htmlFiles) {
   }
 }
 
-// Copy CSS & JS
-['styles.css', 'script.js', 'firebase-client.js', 'admin.js'].forEach(file => {
+// Copy CSS & JS (including chatbot)
+['styles.css', 'script.js', 'firebase-client.js', 'admin.js', 'chatbot.js'].forEach(file => {
   const srcPath = path.join(ROOT, file);
   if (fs.existsSync(srcPath)) {
     fs.copyFileSync(srcPath, path.join(PUBLIC_DIR, file));

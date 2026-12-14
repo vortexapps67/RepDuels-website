@@ -81,7 +81,7 @@ async function rtdbFetch(path, { method = "GET", body, authToken } = {}) {
   return data;
 }
 
-async function verifyAdminToken(idToken) {
+async function verifyUserToken(idToken) {
   const env = getEnv();
   if (!env.apiKey) {
     const err = new Error("FIREBASE_API_KEY is not configured.");
@@ -110,6 +110,17 @@ async function verifyAdminToken(idToken) {
   }
 
   const user = data.users[0];
+  return {
+    uid: user.localId,
+    email: user.email || "",
+    displayName: user.displayName || "",
+    emailVerified: Boolean(user.emailVerified),
+  };
+}
+
+async function verifyAdminToken(idToken) {
+  const env = getEnv();
+  const user = await verifyUserToken(idToken);
   const email = String(user.email || "").toLowerCase();
   if (env.adminEmails.length > 0 && !env.adminEmails.includes(email)) {
     const err = new Error("Account is not in ADMIN_EMAILS allowlist.");
@@ -117,7 +128,7 @@ async function verifyAdminToken(idToken) {
     throw err;
   }
 
-  return { uid: user.localId, email: user.email || "" };
+  return { uid: user.uid, email: user.email || "" };
 }
 
 const DEFAULT_SEED_DATA = {
@@ -310,6 +321,7 @@ module.exports = {
   sendJson,
   readJsonBody,
   rtdbFetch,
+  verifyUserToken,
   verifyAdminToken,
   DEFAULT_SEED_DATA,
 };

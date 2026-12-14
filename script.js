@@ -320,16 +320,37 @@
     if (!dock || dock.children.length > 0) return;
     const path = window.location.pathname.split("/").pop() || "index.html";
     const items = [
-      { href: "index.html", label: "Home" },
-      { href: "features.html", label: "Features" },
-      { href: "leaderboard.html", label: "Board" },
-      { href: "pricing.html", label: "Pricing" },
-      { href: "app.html", label: "App", accent: true },
+      {
+        href: "index.html",
+        label: "Home",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+      },
+      {
+        href: "features.html",
+        label: "Features",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      },
+      {
+        href: "leaderboard.html",
+        label: "Board",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
+      },
+      {
+        href: "pricing.html",
+        label: "Pricing",
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
+      },
+      {
+        href: "app.html",
+        label: "App",
+        accent: true,
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+      },
     ];
     dock.innerHTML = items.map(item => {
       const isActive = path === item.href || (path === "" && item.href === "index.html");
       const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""].filter(Boolean).join(" ");
-      return `<a class="${cls}" href="${item.href}"${isActive ? ' aria-current="page"' : ""}><span>${item.label}</span></a>`;
+      return `<a class="${cls}" href="${item.href}"${isActive ? ' aria-current="page"' : ""}>${item.icon}<span>${item.label}</span></a>`;
     }).join("");
   })();
 
@@ -453,9 +474,9 @@
     }
   }
 
-  async function handleGoogleSignIn() {
-    const btn = googleSignIn;
-    btn.classList.add("loading");
+  async function handleGoogleSignIn(e) {
+    const btn = e?.currentTarget || googleSignIn;
+    btn?.classList.add("loading");
     try {
       const { signInWithGoogle } = await import("./firebase-client.js");
       await signInWithGoogle();
@@ -464,7 +485,7 @@
     } catch (err) {
       showToast(err.message || "Google sign in failed", "error");
     } finally {
-      btn.classList.remove("loading");
+      btn?.classList.remove("loading");
     }
   }
 
@@ -484,10 +505,26 @@
   googleSignIn?.addEventListener("click", handleGoogleSignIn);
   forgotPasswordLink?.addEventListener("click", handleForgotPassword);
 
+  const betaGoogleBtn = $("#betaGoogleBtn");
+  const betaEmailBtn = $("#betaEmailBtn");
+  const betaSignOutBtn = $("#betaSignOutBtn");
+
+  betaGoogleBtn?.addEventListener("click", handleGoogleSignIn);
+  betaEmailBtn?.addEventListener("click", () => openAuthModal("signin"));
+  betaSignOutBtn?.addEventListener("click", async () => {
+    try {
+      const { signOutUser } = await import("./firebase-client.js");
+      await signOutUser();
+      showToast("Signed out.", "default");
+    } catch (err) {
+      showToast(err.message || "Failed to sign out", "error");
+    }
+  });
+
   // Hydrate Firebase client & auth state when served over HTTP(S)
   if (window.location.protocol !== "file:") {
     import("./firebase-client.js")
-      .then(({ getCurrentUser }) => {
+      .then(({ onAuthStateChange, getCurrentUser }) => {
         if (typeof onAuthStateChange === "function") {
           onAuthStateChange(user => {
             currentUser = user;
@@ -495,10 +532,72 @@
           });
         } else if (typeof getCurrentUser === "function") {
           const user = getCurrentUser();
-          if (user) updateUIForAuth(user);
+          currentUser = user;
+          updateUIForAuth(user);
         }
       })
       .catch(() => {});
+  }
+
+  async function refreshBetaStatus(user) {
+    const bodyEl = $("#betaStatusBody");
+    if (!bodyEl || !user) return;
+    bodyEl.innerHTML = `<p class="beta-status-desc" style="margin-bottom:0;">Checking your beta application...</p>`;
+
+    try {
+      const { fetchBetaStatus, submitWaitlistInvite } = await import("./firebase-client.js");
+      const res = await fetchBetaStatus();
+      const webAppUrl = escapeHtml(res.webAppUrl || "https://app.repduels.octadevs.fun/");
+
+      if (res.accepted) {
+        bodyEl.innerHTML = `
+          <span class="beta-badge is-accepted">BETA ACCEPTED</span>
+          <h3 class="beta-status-title">You're in the arena.</h3>
+          <p class="beta-status-desc">Your beta application is approved. Launch the web app below to start dueling — Android app coming soon.</p>
+          <div class="beta-status-actions">
+            <a class="btn btn-primary btn-sm" href="${webAppUrl}" target="_blank" rel="noopener noreferrer">Open Web App <span aria-hidden="true" class="icon">↗</span></a>
+          </div>
+        `;
+      } else if (res.status === "pending") {
+        bodyEl.innerHTML = `
+          <span class="beta-badge is-pending">PENDING REVIEW</span>
+          <h3 class="beta-status-title">You're on the waitlist.</h3>
+          <p class="beta-status-desc">Your application is in the queue. Invites roll out in waves — check back here anytime. Android app coming soon.</p>
+        `;
+      } else {
+        bodyEl.innerHTML = `
+          <span class="beta-badge is-none">NOT APPLIED YET</span>
+          <h3 class="beta-status-title">No beta application found.</h3>
+          <p class="beta-status-desc">We couldn't find a waitlist entry for <strong>${escapeHtml(user.email)}</strong>. Apply in one click below.</p>
+          <div class="beta-status-actions">
+            <button class="btn btn-primary btn-sm" type="button" id="betaQuickApplyBtn">Apply for Beta</button>
+          </div>
+        `;
+        $("#betaQuickApplyBtn")?.addEventListener("click", async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          btn.textContent = "Submitting...";
+          try {
+            await submitWaitlistInvite(user.email, "beta-check");
+            showToast("Application submitted!", "success");
+            await refreshBetaStatus(user);
+          } catch (err) {
+            showToast(err.message || "Could not submit application", "error");
+            btn.disabled = false;
+            btn.textContent = "Apply for Beta";
+          }
+        });
+      }
+    } catch (err) {
+      bodyEl.innerHTML = `
+        <span class="beta-badge is-none">UNAVAILABLE</span>
+        <p class="beta-status-desc">${escapeHtml(err.message || "Could not check beta status right now.")}</p>
+        <div class="beta-status-actions">
+          <button class="btn btn-secondary btn-sm" type="button" id="betaRetryBtn">Retry</button>
+        </div>
+      `;
+      $("#betaRetryBtn")?.addEventListener("click", () => refreshBetaStatus(user));
+    }
   }
 
   function updateUIForAuth(user) {
@@ -507,16 +606,24 @@
     const userStreak = $("#userStreak");
     const userTotalReps = $("#userTotalReps");
     const userElo = $("#userElo");
+    const betaSignedOut = $("#betaSignedOut");
+    const betaSignedIn = $("#betaSignedIn");
+    const betaUserEmail = $("#betaUserEmail");
 
     if (user) {
       if (dashboard) dashboard.hidden = false;
       if (userDisplayName) userDisplayName.textContent = user.displayName || "Athlete";
-      // In a real app, fetch user stats from Firestore
       if (userStreak) userStreak.textContent = "7";
       if (userTotalReps) userTotalReps.textContent = "342";
       if (userElo) userElo.textContent = "1,247";
+      if (betaSignedOut) betaSignedOut.hidden = true;
+      if (betaSignedIn) betaSignedIn.hidden = false;
+      if (betaUserEmail) betaUserEmail.textContent = user.email || user.displayName || "Athlete";
+      refreshBetaStatus(user);
     } else {
       if (dashboard) dashboard.hidden = true;
+      if (betaSignedOut) betaSignedOut.hidden = false;
+      if (betaSignedIn) betaSignedIn.hidden = true;
     }
   }
 

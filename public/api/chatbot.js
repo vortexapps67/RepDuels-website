@@ -3,6 +3,8 @@
  * Lightweight Q&A for the main website.
  */
 
+const { readJsonBody } = require("./_firebase");
+
 const NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -31,7 +33,7 @@ Duels: 50 reps in 60s default, 3 modes (Ranked/Casual/Blitz), on-device MediaPip
 Tiers: Free (3 duels/day), Pro (unlimited, form check), Elite (tournaments, form review), Duel Pass (lifetime).
 For detailed help, direct to FAQ or support email.`;
 
-export default async function handler(req, res) {
+module.exports = async (req, res) => {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
@@ -48,14 +50,14 @@ export default async function handler(req, res) {
     });
   }
 
-  const apiKey = process.env.NVIDIA_API_KEY;
+  const apiKey = String(process.env.NVIDIA_API_KEY || "").trim();
   if (!apiKey) {
     return res.status(500).json({ error: "NVIDIA_API_KEY not configured" });
   }
 
   let body;
   try {
-    body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+    body = await readJsonBody(req);
   } catch {
     return res.status(400).json({ error: "Invalid JSON" });
   }

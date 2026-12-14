@@ -119,43 +119,64 @@ export function submitWaitlistInvite(email, source = "app.html") {
 let firebaseApp = null;
 let firebaseAuth = null;
 let googleProvider = null;
-let authInitialized = false;
+let initPromise = null;
 
 async function initFirebaseClient() {
-  if (authInitialized) return;
-  authInitialized = true;
+  if (window.__repduels_firebase?.firebaseAuth) return window.__repduels_firebase;
+  if (initPromise) return initPromise;
 
-  // Load Firebase config from our API
-  const config = await apiJson("/api/firebase-config").catch(() => null);
-  if (!config?.apiKey) {
-    console.warn("[RepDuels] Firebase config not available");
-    return;
-  }
-
-  // Dynamic import to avoid bundling issues
-  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, updateProfile, sendPasswordResetEmail } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-
-  firebaseApp = initializeApp(config);
-  firebaseAuth = getAuth(firebaseApp);
-  googleProvider = new GoogleAuthProvider();
-  googleProvider.setCustomParameters({ prompt: "select_account" });
-
-  // Persist auth state
-  onAuthStateChanged(firebaseAuth, async (user) => {
-    if (user) {
-      const token = await user.getIdToken();
-      const session = { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL, token };
-      setStoredUserSession(session);
-      notifyAuthListeners(session);
-    } else {
-      setStoredUserSession(null);
-      notifyAuthListeners(null);
+  initPromise = (async () => {
+    const config = await apiJson("/api/firebase-config").catch(() => null);
+    if (!config?.apiKey) {
+      initPromise = null;
+      throw new Error("Firebase is not configured yet. Please check your environment variables.");
     }
-  });
 
-  // Expose for direct use
-  window.__repduels_firebase = { firebaseAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, updateProfile, sendPasswordResetEmail, googleProvider };
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      onAuthStateChanged,
+      updateProfile,
+      sendPasswordResetEmail,
+    } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+
+    firebaseApp = initializeApp(config);
+    firebaseAuth = getAuth(firebaseApp);
+    googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
+
+    onAuthStateChanged(firebaseAuth, async (user) => {
+      if (user) {
+        const token = await user.getIdToken();
+        const session = { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL, token };
+        setStoredUserSession(session);
+        notifyAuthListeners(session);
+      } else {
+        setStoredUserSession(null);
+        notifyAuthListeners(null);
+      }
+    });
+
+    window.__repduels_firebase = {
+      firebaseAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signInWithPopup,
+      GoogleAuthProvider,
+      signOut,
+      updateProfile,
+      sendPasswordResetEmail,
+      googleProvider,
+    };
+    return window.__repduels_firebase;
+  })();
+
+  return initPromise;
 }
 
 export async function signInUser(email, password) {
@@ -210,7 +231,25 @@ export function onAuthStateChange(cb) {
   authListeners.add(cb);
   const current = getStoredUserSession();
   cb(current);
+  initFirebaseClient().catch(() => {});
   return () => authListeners.delete(cb);
+}
+
+export async function fetchBetaStatus() {
+  await initFirebaseClient().catch(() => {});
+  let token = "";
+  if (firebaseAuth?.currentUser) {
+    token = await firebaseAuth.currentUser.getIdToken();
+  } else {
+    token = getStoredUserSession()?.token || "";
+  }
+  if (!token) {
+    throw new Error("Please sign in first to check your beta application status.");
+  }
+  return apiJson("/api/beta-status", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }
 
 export async function sendPasswordReset(email) {

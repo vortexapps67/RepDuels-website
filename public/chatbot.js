@@ -9,9 +9,11 @@
 
   const STORAGE_KEY = "repduels_chatbot_history";
   const MAX_HISTORY = 6;
+  const REQUEST_TIMEOUT_MS = 15000;
 
   // Chatbot state
   let isOpen = false;
+  let isSending = false;
   let history = [];
   let elements = {};
 
@@ -19,7 +21,18 @@
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        history = JSON.parse(stored).slice(-MAX_HISTORY);
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          history = parsed
+            .filter(
+              (m) =>
+                m &&
+                (m.role === "user" || m.role === "assistant") &&
+                typeof m.content === "string" &&
+                m.content.trim().length > 0
+            )
+            .slice(-MAX_HISTORY);
+        }
       }
     } catch {
       history = [];
@@ -30,6 +43,29 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-MAX_HISTORY)));
     } catch { /* ignore */ }
+  }
+
+  function getLocalFallbackReply(message) {
+    const q = String(message || "").toLowerCase();
+    if (/(price|pricing|tier|cost|plan|pro|free|duel pass|upi|subscription|pay)/.test(q)) {
+      return "RepDuels has a Free tier (3 live duels/day), Weekly Starter (₹49/wk), Monthly Pro (₹149–₹199/mo), Annual Pro (₹999–₹1,299/yr), and a lifetime Duel Pass (₹2,499). See pricing.html for full details.";
+    }
+    if (/(form|verif|ai|mediapipe|camera|cheat|pose|rep count)/.test(q)) {
+      return "RepDuels uses on-device MediaPipe pose estimation to verify full-depth reps in real time. All video processing stays on your phone—nothing is uploaded.";
+    }
+    if (/(privacy|data|video|record|secure)/.test(q)) {
+      return "AI pose estimation runs 100% on-device, so raw camera video never leaves your phone. Only verified rep counts and match results are synced.";
+    }
+    if (/(elo|rank|leaderboard|rating|matchmaking|streak)/.test(q)) {
+      return "Ranked duels update your ELO rating after every 1v1 match for fair matchmaking. Climb weekly and all-time leaderboards on leaderboard.html.";
+    }
+    if (/(beta|join|access|waitlist|android|ios|app|download|launch)/.test(q)) {
+      return "Check your beta access or join the waitlist on app.html to get invited to the next wave.";
+    }
+    if (/(duel|work|how|mode|blitz|casual|ranked|rule|rep)/.test(q)) {
+      return "Compete in live 1v1 push-up battles (50 reps in 60s default) across Ranked, Casual, and Blitz modes with real-time AI rep verification.";
+    }
+    return "RepDuels is a 1v1 live push-up duel platform with on-device AI form verification, ELO rankings, and global leaderboards. Check faq.html for more details!";
   }
 
   function createStyles() {
@@ -91,6 +127,15 @@
         background: var(--paper-2, #ECE4D5);
       }
       .rd-chatbot-title { font-family: var(--font-display, "Fraunces", Georgia, serif); font-weight: 600; font-size: 16px; color: var(--ink, #17140F); }
+      .rd-chatbot-header-actions { display: flex; align-items: center; gap: 4px; }
+      .rd-chatbot-clear {
+        border: none; background: transparent; padding: 4px 8px;
+        border-radius: var(--radius-sm, 2px); cursor: pointer;
+        font-family: var(--font-mono, monospace); font-size: 11px; color: var(--muted, #5E5647);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .rd-chatbot-clear:hover { background: var(--paper-3, #E2D8C6); color: var(--ink, #17140F); }
+      }
       .rd-chatbot-close {
         width: 32px; height: 32px; border: none; background: transparent;
         border-radius: var(--radius-sm, 2px); cursor: pointer; color: var(--muted, #5E5647); display: flex; align-items: center; justify-content: center;
@@ -109,7 +154,7 @@
         gap: 12px;
         max-height: 380px;
       }
-      .rd-msg { display: flex; gap: 8px; max-width: 85%; }
+      .rd-msg { display: flex; gap: 8px; max-width: 88%; }
       .rd-msg.user { align-self: flex-end; flex-direction: row-reverse; }
       .rd-msg-avatar {
         width: 28px; height: 28px; border-radius: 50%;
@@ -117,7 +162,9 @@
         flex-shrink: 0; font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600;
       }
       .rd-msg.user .rd-msg-avatar { background: var(--accent, #C23A1B); color: var(--accent-fg, #FBF7EF); }
-      .rd-msg.bot .rd-msg-avatar { background: var(--paper-2, #ECE4D5); color: var(--ink, #17140F); border: 1px solid var(--line, #D7CCB8); }
+      .rd-msg.bot .rd-msg-avatar,
+      .rd-msg.assistant .rd-msg-avatar { background: var(--paper-2, #ECE4D5); color: var(--ink, #17140F); border: 1px solid var(--line, #D7CCB8); }
+      .rd-msg-content { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
       .rd-msg-bubble {
         padding: 10px 14px;
         border-radius: var(--radius-lg, 4px);
@@ -126,7 +173,19 @@
         word-wrap: break-word;
       }
       .rd-msg.user .rd-msg-bubble { background: var(--ink, #17140F); color: var(--paper, #F3EDE2); }
-      .rd-msg.bot .rd-msg-bubble { background: var(--paper-2, #ECE4D5); color: var(--ink, #17140F); }
+      .rd-msg.bot .rd-msg-bubble,
+      .rd-msg.assistant .rd-msg-bubble { background: var(--paper-2, #ECE4D5); color: var(--ink, #17140F); }
+      .rd-msg.error .rd-msg-bubble { background: #FBEAE6; color: #7C1D0D; border: 1px solid #E5B3A7; }
+      .rd-msg-meta {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-family: var(--font-mono, monospace); font-size: 10px; color: var(--muted, #5E5647);
+      }
+      .rd-retry-btn {
+        border: 1px solid var(--line-strong, #BEB098); background: var(--card, #FAF6ED); color: var(--ink, #17140F);
+        border-radius: var(--radius-sm, 2px); padding: 2px 8px; cursor: pointer;
+        font-family: var(--font-mono, monospace); font-size: 10px;
+      }
+      .rd-retry-btn:hover { border-color: var(--accent, #C23A1B); color: var(--accent, #C23A1B); }
 
       .rd-chatbot-input-area {
         padding: 12px 16px;
@@ -218,18 +277,21 @@
     window.innerHTML = `
       <div class="rd-chatbot-header">
         <span class="rd-chatbot-title">RepDuels Assistant</span>
-        <button class="rd-chatbot-close" aria-label="Close">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <div class="rd-chatbot-header-actions">
+          <button class="rd-chatbot-clear" type="button" aria-label="Clear chat" title="Clear chat">Clear</button>
+          <button class="rd-chatbot-close" type="button" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
       </div>
       <div class="rd-chatbot-messages"></div>
       <div class="rd-chatbot-suggestions"></div>
       <div class="rd-chatbot-input-area">
         <input type="text" class="rd-chatbot-input" placeholder="Ask about RepDuels..." aria-label="Your question" autocomplete="off" />
-        <button class="rd-chatbot-send" aria-label="Send">
+        <button class="rd-chatbot-send" type="button" aria-label="Send">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="22" y1="2" x2="11" y2="13"></line>
             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -246,24 +308,48 @@
       sendBtn: window.querySelector(".rd-chatbot-send"),
       suggestions: window.querySelector(".rd-chatbot-suggestions"),
       closeBtn: window.querySelector(".rd-chatbot-close"),
+      clearBtn: window.querySelector(".rd-chatbot-clear"),
     };
 
     // Event listeners
     elements.closeBtn.addEventListener("click", closeChatbot);
-    elements.sendBtn.addEventListener("click", sendMessage);
+    elements.clearBtn.addEventListener("click", clearChat);
+    elements.sendBtn.addEventListener("click", () => sendMessage());
     elements.input.addEventListener("keydown", e => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+      else if (e.key === "Escape") { closeChatbot(); }
     });
     elements.input.addEventListener("input", () => {
-      elements.sendBtn.disabled = !elements.input.value.trim();
+      elements.sendBtn.disabled = isSending || !elements.input.value.trim();
     });
     elements.sendBtn.disabled = true;
 
     document.body.appendChild(toggle);
     document.body.appendChild(window);
 
-    // Render existing history
-    history.forEach(msg => renderMessage(msg.role, msg.content, false));
+    // Render existing history or welcome message
+    if (history.length > 0) {
+      history.forEach(msg => renderMessage(msg.role, msg.content, false));
+    } else {
+      renderWelcome();
+    }
+    renderSuggestions();
+  }
+
+  function renderWelcome() {
+    renderMessage(
+      "assistant",
+      "Ask me anything about RepDuels—how 1v1 push-up duels work, AI form checks, pricing, or beta access.",
+      false
+    );
+  }
+
+  function clearChat() {
+    if (isSending) return;
+    history = [];
+    saveHistory();
+    elements.messages.innerHTML = "";
+    renderWelcome();
     renderSuggestions();
   }
 
@@ -276,22 +362,48 @@
   }
 
   function closeChatbot() {
+    if (!elements.window) return;
     elements.window.classList.remove("open");
     elements.toggle.style.display = "flex";
     isOpen = false;
   }
 
-  function renderMessage(role, content, save = true) {
+  function renderMessage(role, content, save = true, options = {}) {
     if (save) {
       history.push({ role, content });
       saveHistory();
     }
     const msg = document.createElement("div");
-    msg.className = `rd-msg ${role}`;
+    msg.className = `rd-msg ${role}${options.isError ? " error" : ""}`;
     msg.innerHTML = `
       <div class="rd-msg-avatar">${role === "user" ? "You" : "RD"}</div>
-      <div class="rd-msg-bubble">${escapeHtml(content)}</div>
+      <div class="rd-msg-content">
+        <div class="rd-msg-bubble">${escapeHtml(content)}</div>
+      </div>
     `;
+
+    if (options.meta || options.retryText) {
+      const metaEl = document.createElement("div");
+      metaEl.className = "rd-msg-meta";
+      if (options.meta) {
+        const note = document.createElement("span");
+        note.textContent = options.meta;
+        metaEl.appendChild(note);
+      }
+      if (options.retryText) {
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "rd-retry-btn";
+        retryBtn.textContent = "Retry";
+        retryBtn.addEventListener("click", () => {
+          if (isSending) return;
+          sendMessage(options.retryText, { skipUserRender: true });
+        });
+        metaEl.appendChild(retryBtn);
+      }
+      msg.querySelector(".rd-msg-content").appendChild(metaEl);
+    }
+
     elements.messages.appendChild(msg);
     elements.messages.scrollTop = elements.messages.scrollHeight;
   }
@@ -317,9 +429,11 @@
     elements.suggestions.innerHTML = "";
     suggestions.forEach(text => {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "rd-suggestion";
       btn.textContent = text;
       btn.addEventListener("click", () => {
+        if (isSending) return;
         elements.input.value = text;
         sendMessage();
       });
@@ -327,35 +441,81 @@
     });
   }
 
-  async function sendMessage() {
-    const text = elements.input.value.trim();
+  async function sendMessage(overrideText, opts = {}) {
+    if (isSending) return;
+    const text = (typeof overrideText === "string" ? overrideText : elements.input.value).trim();
     if (!text) return;
 
-    elements.input.value = "";
+    isSending = true;
+    if (typeof overrideText !== "string") {
+      elements.input.value = "";
+    }
     elements.sendBtn.disabled = true;
-    renderMessage("user", text);
+
+    const priorHistory = history.slice(-MAX_HISTORY);
+    if (!opts.skipUserRender) {
+      renderMessage("user", text);
+    }
     elements.suggestions.innerHTML = "";
 
     const typing = showTyping();
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS) : null;
 
     try {
       const response = await fetch("/api/chatbot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history })
+        body: JSON.stringify({ message: text, history: priorHistory }),
+        signal: controller ? controller.signal : undefined,
       });
 
-      const data = await response.json();
+      const contentType = response.headers.get("content-type") || "";
+      let data = null;
+      if (contentType.includes("application/json")) {
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+      }
+
       typing.remove();
 
-      if (data.reply) {
-        renderMessage("assistant", data.reply);
-      } else if (data.error) {
-        renderMessage("assistant", "Sorry, I'm having trouble. Try again or check the FAQ!");
+      if (response.ok && data && typeof data.reply === "string" && data.reply.trim()) {
+        renderMessage("assistant", data.reply.trim(), true, {
+          meta: data.fallback ? (data.diagnostic || "Built-in guide") : "",
+          retryText: data.fallback ? text : "",
+        });
+      } else if (response.status === 429) {
+        renderMessage(
+          "assistant",
+          data?.error || "You're sending messages too fast. Please wait a moment and try again.",
+          false,
+          { isError: true, retryText: text }
+        );
+      } else if (data && typeof data.error === "string" && data.error.trim()) {
+        renderMessage("assistant", data.error.trim(), false, {
+          isError: true,
+          retryText: text,
+        });
+      } else {
+        renderMessage("assistant", getLocalFallbackReply(text), true, {
+          meta: `Local guide (API HTTP ${response.status})`,
+          retryText: text,
+        });
       }
-    } catch {
+    } catch (err) {
       typing.remove();
-      renderMessage("assistant", "Connection error. Please check your internet and try again.");
+      const reason = err?.name === "AbortError" ? "Request timed out" : "Offline/local mode";
+      renderMessage("assistant", getLocalFallbackReply(text), true, {
+        meta: `${reason} — showing built-in guide`,
+        retryText: text,
+      });
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+      isSending = false;
+      elements.sendBtn.disabled = !elements.input.value.trim();
     }
   }
 
@@ -370,7 +530,12 @@
     open: openChatbot,
     close: closeChatbot,
     toggle: () => isOpen ? closeChatbot() : openChatbot(),
-    ask: (question) => { if (!isOpen) openChatbot(); elements.input.value = question; sendMessage(); }
+    ask: (question) => {
+      if (!isOpen) openChatbot();
+      if (!question || isSending) return;
+      elements.input.value = String(question);
+      sendMessage();
+    }
   };
 
   // Auto-init

@@ -203,9 +203,14 @@
     });
   }
 
-  /* --- Preloader --- */
+  /* --- Preloader (only on initial website open) --- */
   const preloader = $("#preloader");
-  if (preloader) {
+  let alreadyLoaded = false;
+  try {
+    alreadyLoaded = sessionStorage.getItem("repduels_loaded") === "1";
+  } catch (_) {}
+
+  if (preloader && !alreadyLoaded) {
     const fill = $("#preloaderFill");
     const pct = $("#preloaderPct");
     const stripe = $("#preloaderStripe");
@@ -213,6 +218,7 @@
     const clear = () => {
       document.documentElement.classList.remove("intro");
       document.body.classList.add("loaded");
+      try { sessionStorage.setItem("repduels_loaded", "1"); } catch (_) {}
       if (lenis) lenis.start();
       startCounters();
     };
@@ -253,10 +259,27 @@
       setTimeout(finishPreloader, 3000);
     }
   } else {
+    if (preloader) {
+      try { preloader.remove(); } catch (_) {}
+    }
     document.documentElement.classList.remove("intro");
     document.body.classList.add("loaded");
+    try { sessionStorage.setItem("repduels_loaded", "1"); } catch (_) {}
     startCounters();
   }
+
+  /* --- Dock Page Enter Animation --- */
+  (function applyDockPageEnter() {
+    let dir = null;
+    try {
+      dir = sessionStorage.getItem("repduels_dock_dir");
+      if (dir) sessionStorage.removeItem("repduels_dock_dir");
+    } catch (_) {}
+    const mainEl = document.querySelector("main");
+    if (mainEl && (dir === "next" || dir === "prev")) {
+      mainEl.classList.add(dir === "next" ? "dock-enter-next" : "dock-enter-prev");
+    }
+  })();
 
   /* --- Mobile Menu --- */
   const toggle = $("#menuToggle");
@@ -299,7 +322,17 @@
         const cycle = button.dataset.cycle;
         billingButtons.forEach(btn => btn.classList.toggle("active", btn === button));
         $$(".amount").forEach(amount => { if (amount.dataset[cycle] !== undefined) amount.textContent = amount.dataset[cycle]; });
-        $$(".price small").forEach(small => { if (small.classList.contains("period")) small.textContent = cycle === "annual" ? "/ mo, billed yearly" : "/ month"; });
+        $$(".price small.period").forEach(small => {
+          if (small.dataset.fixed === "true") return;
+          const card = small.closest(".price-card");
+          const amt = card ? $(".amount", card) : null;
+          if (amt && amt.dataset.monthly !== undefined && amt.dataset.monthly === amt.dataset.annual) return;
+          if (small.dataset[cycle] !== undefined) {
+            small.textContent = small.dataset[cycle];
+          } else {
+            small.textContent = cycle === "annual" ? "/ wk, billed yearly" : "/ week";
+          }
+        });
       });
     });
   }
@@ -318,40 +351,350 @@
   (function initMobileDock() {
     const dock = document.getElementById("mobileDock");
     if (!dock || dock.children.length > 0) return;
+
+    if (!document.getElementById("liquidGlassRefract")) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const filterSvg = document.createElementNS(svgNS, "svg");
+      filterSvg.setAttribute("class", "dock-svg-filters");
+      filterSvg.setAttribute("aria-hidden", "true");
+      filterSvg.setAttribute("width", "0");
+      filterSvg.setAttribute("height", "0");
+      filterSvg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;";
+      filterSvg.innerHTML =
+        '<defs>' +
+          '<filter id="liquidGlassRefract" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+            '<feImage id="liquidGlassMap" href="" result="dispMap" preserveAspectRatio="none"/>' +
+            '<feDisplacementMap in="SourceGraphic" in2="dispMap" scale="26" xChannelSelector="R" yChannelSelector="G"/>' +
+          '</filter>' +
+        '</defs>';
+      document.body.appendChild(filterSvg);
+    }
+
+    const updateRefractionMap = () => {
+      const feImg = document.getElementById("liquidGlassMap");
+      if (!feImg) return;
+      const w = Math.max(200, Math.round(dock.offsetWidth || 490));
+      const h = Math.max(48, Math.round(dock.offsetHeight || 66));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const img = ctx.createImageData(w, h);
+      const data = img.data;
+      const r = h / 2;
+      const bezel = Math.min(20, r * 0.62);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          // Capsule SDF: distance to inner segment [r, w - r] at y = r
+          const cx = Math.max(r, Math.min(w - r, x));
+          const dx = x - cx;
+          const dy = y - r;
+          const distFromCenter = Math.hypot(dx, dy);
+          const d = r - distFromCenter; // positive inside capsule
+
+          let rx = 128;
+          let gy = 128;
+          if (d >= 0 && d < bezel && distFromCenter > 0.001) {
+            const t = 1 - d / bezel;
+            const strength = Math.pow(t, 1.85);
+            const nx = -dx / distFromCenter;
+            const ny = -dy / distFromCenter;
+            rx = Math.round(128 + nx * strength * 127);
+            gy = Math.round(128 + ny * strength * 127);
+          }
+          const idx = (y * w + x) * 4;
+          data[idx] = rx;
+          data[idx + 1] = gy;
+          data[idx + 2] = 128;
+          data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      feImg.setAttribute("href", canvas.toDataURL("image/png"));
+    };
+
     const path = window.location.pathname.split("/").pop() || "index.html";
     const items = [
       {
         href: "index.html",
         label: "Home",
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+        tooltip: "Home",
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/></svg>',
+      },
+      {
+        href: "how-it-works.html",
+        label: "Guide",
+        tooltip: "How It Works",
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5z"/></svg>',
       },
       {
         href: "features.html",
         label: "Features",
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        tooltip: "Features",
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
       },
       {
         href: "leaderboard.html",
         label: "Board",
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
+        tooltip: "Leaderboard",
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>',
       },
       {
         href: "pricing.html",
         label: "Pricing",
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
+        tooltip: "Pricing",
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7.2" cy="7.2" r="1.4"/></svg>',
       },
       {
         href: "app.html",
         label: "App",
+        tooltip: "Launch App",
         accent: true,
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+        icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
       },
     ];
-    dock.innerHTML = items.map(item => {
-      const isActive = path === item.href || (path === "" && item.href === "index.html");
-      const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""].filter(Boolean).join(" ");
-      return `<a class="${cls}" href="${item.href}"${isActive ? ' aria-current="page"' : ""}>${item.icon}<span>${item.label}</span></a>`;
-    }).join("");
+
+    const matchesPath = (href) =>
+      path === href || path === href.replace(/\.html$/, "") || (path === "" && href === "index.html");
+
+    dock.innerHTML =
+      '<div class="dock-lens-pill" aria-hidden="true"></div>' +
+      items.map((item, idx) => {
+        const isActive = matchesPath(item.href);
+        const cls = ["mobile-dock-item", isActive ? "active" : "", item.accent ? "accent" : ""].filter(Boolean).join(" ");
+        return `<a class="${cls}" href="${item.href}" data-dock-idx="${idx}"${isActive ? ' aria-current="page"' : ""}>` +
+          `<span class="dock-tooltip" role="tooltip">${item.tooltip}</span>` +
+          `<span class="dock-icon">${item.icon}</span>` +
+          `<span class="dock-label">${item.label}</span>` +
+          `<span class="dock-active-dot" aria-hidden="true"></span>` +
+        `</a>`;
+      }).join("");
+
+    const lensPill = dock.querySelector(".dock-lens-pill");
+    const itemEls = Array.from(dock.querySelectorAll(".mobile-dock-item"));
+    dock.style.setProperty("--dock-mx", "50%");
+    dock.style.setProperty("--dock-my", "50%");
+    itemEls.forEach(el => el.style.setProperty("--dock-scale", "1"));
+    requestAnimationFrame(updateRefractionMap);
+    if (typeof ResizeObserver === "function") {
+      const ro = new ResizeObserver(() => updateRefractionMap());
+      ro.observe(dock);
+    }
+
+    if (canHover && !reduced && itemEls.length > 0) {
+      const MAX_SCALE = 1.15;
+      const RADIUS = 118;
+      const scales = itemEls.map(() => 1);
+      const targetScales = itemEls.map(() => 1);
+      const velocities = itemEls.map(() => 0);
+      let rafId = null;
+      let lastTime = 0;
+
+      const step = (now) => {
+        const dt = lastTime ? Math.min(0.032, (now - lastTime) / 1000) : 0.016;
+        lastTime = now;
+        let moving = false;
+
+        for (let i = 0; i < itemEls.length; i++) {
+          const diff = targetScales[i] - scales[i];
+          if (Math.abs(diff) < 0.0005 && Math.abs(velocities[i]) < 0.001) {
+            if (scales[i] !== targetScales[i]) {
+              scales[i] = targetScales[i];
+              itemEls[i].style.setProperty("--dock-scale", scales[i].toFixed(4));
+            }
+            velocities[i] = 0;
+            continue;
+          }
+          const force = diff * 280;
+          velocities[i] = (velocities[i] + force * dt) * Math.exp(-24 * dt);
+          scales[i] += velocities[i] * dt;
+          itemEls[i].style.setProperty("--dock-scale", scales[i].toFixed(4));
+          moving = true;
+        }
+
+        if (moving) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = null;
+          lastTime = 0;
+        }
+      };
+
+      const startLoop = () => {
+        if (rafId === null) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(step);
+        }
+      };
+
+      dock.addEventListener("mousemove", (e) => {
+        if (dock.classList.contains("pill-dragging")) return;
+        const rect = dock.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const mx = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+        const my = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+        dock.style.setProperty("--dock-mx", mx.toFixed(1) + "%");
+        dock.style.setProperty("--dock-my", my.toFixed(1) + "%");
+
+        const pointerX = e.clientX - rect.left;
+        for (let i = 0; i < itemEls.length; i++) {
+          const el = itemEls[i];
+          const centerX = el.offsetLeft + el.offsetWidth * 0.5;
+          const dist = Math.abs(pointerX - centerX);
+          if (dist < RADIUS) {
+            const falloff = 0.5 * (1 + Math.cos((Math.PI * dist) / RADIUS));
+            targetScales[i] = 1 + (MAX_SCALE - 1) * falloff;
+          } else {
+            targetScales[i] = 1;
+          }
+        }
+        startLoop();
+      }, { passive: true });
+
+      dock.addEventListener("mouseleave", () => {
+        dock.style.setProperty("--dock-mx", "50%");
+        dock.style.setProperty("--dock-my", "50%");
+        for (let i = 0; i < targetScales.length; i++) {
+          targetScales[i] = 1;
+        }
+        startLoop();
+      }, { passive: true });
+    }
+
+    /* --- Apple-style Grabbable & Draggable Glass Pill --- */
+    const activeIdx = items.findIndex(item => matchesPath(item.href));
+    let pillX = 0;
+    let pillW = 72;
+    let suppressNextClick = false;
+
+    const positionPillToIndex = (idx) => {
+      const target = itemEls[Math.max(0, idx)] || itemEls[0];
+      if (!target || !lensPill) return;
+      pillX = target.offsetLeft;
+      pillW = target.offsetWidth;
+      lensPill.style.setProperty("--pill-x", pillX.toFixed(1) + "px");
+      lensPill.style.setProperty("--pill-w", pillW.toFixed(1) + "px");
+    };
+
+    const navigateToDockIndex = (targetIdx) => {
+      const item = items[targetIdx];
+      const link = itemEls[targetIdx];
+      if (!item || !link) return;
+      positionPillToIndex(targetIdx);
+
+      if (targetIdx === activeIdx) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const dir = (activeIdx === -1 || targetIdx >= activeIdx) ? "next" : "prev";
+      try {
+        sessionStorage.setItem("repduels_dock_dir", dir);
+        sessionStorage.setItem("repduels_loaded", "1");
+      } catch (_) {}
+
+      itemEls.forEach(el => el.classList.remove("active", "is-pill-target"));
+      link.classList.add("active");
+
+      const mainEl = document.querySelector("main");
+      if (mainEl && !reduced) {
+        mainEl.classList.remove("dock-enter-next", "dock-enter-prev");
+        mainEl.classList.add(dir === "next" ? "dock-leave-next" : "dock-leave-prev");
+        setTimeout(() => { window.location.href = item.href; }, 210);
+      } else {
+        window.location.href = item.href;
+      }
+    };
+
+    requestAnimationFrame(() => positionPillToIndex(activeIdx >= 0 ? activeIdx : 0));
+    window.addEventListener("resize", () => positionPillToIndex(activeIdx >= 0 ? activeIdx : 0), { passive: true });
+
+    let pillDrag = null;
+    dock.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      pillDrag = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        origPillX: pillX,
+        active: false,
+        targetIdx: activeIdx >= 0 ? activeIdx : 0,
+      };
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!pillDrag || e.pointerId !== pillDrag.pointerId || !lensPill) return;
+      const moveX = e.clientX - pillDrag.startX;
+      if (!pillDrag.active) {
+        if (Math.abs(moveX) < 6) return;
+        pillDrag.active = true;
+        suppressNextClick = true;
+        dock.classList.add("pill-dragging");
+        itemEls.forEach(el => el.style.setProperty("--dock-scale", "1"));
+        try { dock.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      const minX = itemEls[0] ? itemEls[0].offsetLeft : 6;
+      const lastEl = itemEls[itemEls.length - 1];
+      const maxX = lastEl ? (lastEl.offsetLeft + lastEl.offsetWidth - pillW) : (dock.clientWidth - pillW - 6);
+      const nextX = Math.max(minX, Math.min(maxX, pillDrag.origPillX + moveX));
+      pillX = nextX;
+      lensPill.style.setProperty("--pill-x", nextX.toFixed(1) + "px");
+
+      const center = nextX + pillW * 0.5;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      itemEls.forEach((el, idx) => {
+        const elCenter = el.offsetLeft + el.offsetWidth * 0.5;
+        const d = Math.abs(center - elCenter);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = idx;
+        }
+      });
+      pillDrag.targetIdx = bestIdx;
+      itemEls.forEach((el, idx) => el.classList.toggle("is-pill-target", idx === bestIdx));
+    });
+
+    const endPillDrag = (e) => {
+      if (!pillDrag || e.pointerId !== pillDrag.pointerId) return;
+      const wasActive = pillDrag.active;
+      const targetIdx = pillDrag.targetIdx;
+      pillDrag = null;
+      if (wasActive) {
+        dock.classList.remove("pill-dragging");
+        try { dock.releasePointerCapture(e.pointerId); } catch (_) {}
+        itemEls.forEach(el => el.classList.remove("is-pill-target"));
+        navigateToDockIndex(targetIdx);
+        setTimeout(() => { suppressNextClick = false; }, 80);
+      }
+    };
+    window.addEventListener("pointerup", endPillDrag);
+    window.addEventListener("pointercancel", endPillDrag);
+
+    // Prevent native HTML5 link dragging from hijacking pointer drag
+    dock.addEventListener("dragstart", (e) => e.preventDefault());
+
+    dock.addEventListener("click", (e) => {
+      if (suppressNextClick) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const link = e.target.closest("a.mobile-dock-item");
+      if (!link) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+
+      e.preventDefault();
+      link.classList.remove("is-pressed");
+      void link.offsetWidth;
+      link.classList.add("is-pressed");
+      setTimeout(() => link.classList.remove("is-pressed"), 320);
+
+      const targetIdx = Number(link.getAttribute("data-dock-idx"));
+      navigateToDockIndex(targetIdx);
+    });
   })();
 
   /* --- Auth Modal & User State --- */

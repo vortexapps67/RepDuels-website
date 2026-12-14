@@ -439,13 +439,24 @@ function hydratePricingPage(pricing) {
   const grid = document.querySelector(".price-grid");
   if (!grid || !pricing) return;
 
-  const tierKeys = ["free", "weekly", "monthly", "annual", "duelpass"];
   const cards = Array.from(grid.querySelectorAll(".price-card"));
   if (!cards.length) return;
 
-  tierKeys.forEach((key, index) => {
-    const tier = pricing[key];
-    const card = cards[index];
+  // pricing.html renders 3 cards (FREE, PRO, ELITE).
+  // Support both {free, pro, elite} and the 5-key RTDB schema {free, weekly, monthly, annual, duelpass}.
+  const hasThreeTierSchema = Boolean(pricing.pro || pricing.elite);
+  const mappings = hasThreeTierSchema
+    ? [
+        { card: cards[0], tier: pricing.free, fixed: true },
+        { card: cards[1], tier: pricing.pro, annualTier: pricing.proAnnual, fixed: false },
+        { card: cards[2], tier: pricing.elite, annualTier: pricing.eliteAnnual, fixed: false },
+      ]
+    : [
+        { card: cards[0], tier: pricing.free, fixed: true },
+        { card: cards[1], tier: pricing.monthly || pricing.weekly, annualTier: pricing.annual, fixed: false },
+      ];
+
+  mappings.forEach(({ card, tier, annualTier, fixed }) => {
     if (!tier || !card) return;
 
     const tagEl = card.querySelector(".price-tag");
@@ -459,8 +470,24 @@ function hydratePricingPage(pricing) {
     if (tagEl && tier.tag) tagEl.textContent = tier.tag;
     if (forEl && tier.forLine) forEl.textContent = tier.forLine;
     if (currEl && tier.currency) currEl.textContent = tier.currency;
-    if (amtEl && tier.amount !== undefined) amtEl.textContent = String(tier.amount);
-    if (periodEl && tier.period) periodEl.textContent = tier.period;
+    if (amtEl && tier.amount !== undefined) {
+      const monthlyAmt = String(tier.amount);
+      const annualAmt = annualTier && annualTier.amount !== undefined
+        ? String(annualTier.amount)
+        : (tier.annualAmount !== undefined ? String(tier.annualAmount) : monthlyAmt);
+      amtEl.textContent = monthlyAmt;
+      amtEl.dataset.monthly = monthlyAmt;
+      amtEl.dataset.annual = annualAmt;
+    }
+    if (periodEl && tier.period) {
+      periodEl.textContent = tier.period;
+      if (fixed) {
+        periodEl.dataset.fixed = "true";
+      } else {
+        periodEl.dataset.monthly = tier.period;
+        periodEl.dataset.annual = (annualTier && annualTier.period) ? annualTier.period : "/ yr";
+      }
+    }
     if (subEl && tier.subPrice !== undefined) subEl.textContent = tier.subPrice;
     if (listEl && Array.isArray(tier.features) && tier.features.length) {
       listEl.innerHTML = tier.features.map(f => `<li>${escapeHtml(f)}</li>`).join("");
@@ -478,11 +505,14 @@ function hydrateTicker(stats) {
 }
 
 function hydrateAnnouncement(ann) {
-  if (!ann || !ann.enabled || !ann.message) return;
-  if (document.querySelector(".site-announcement")) return;
+  const existingBar = document.querySelector(".site-announcement");
+  if (!ann || !ann.enabled || !ann.message) {
+    if (existingBar) existingBar.hidden = true;
+    return;
+  }
 
   const tone = ["accent", "dark", "warning"].includes(ann.tone) ? ann.tone : "accent";
-  const bar = document.createElement("div");
+  const bar = existingBar || document.createElement("div");
   bar.className = `site-announcement is-${tone}`;
   bar.setAttribute("role", "region");
   bar.setAttribute("aria-label", "Site announcement");
@@ -491,10 +521,13 @@ function hydrateAnnouncement(ann) {
   const ctaHtml = ann.ctaLabel && ann.ctaHref ? `<a class="site-announcement-cta" href="${escapeHtml(ann.ctaHref)}">${escapeHtml(ann.ctaLabel)} <span aria-hidden="true">↗</span></a>` : "";
 
   bar.innerHTML = `<div class="container site-announcement-inner">${badgeHtml}<span class="site-announcement-msg">${escapeHtml(ann.message)}</span>${ctaHtml}</div>`;
+  bar.hidden = false;
 
-  const header = document.querySelector(".site-header");
-  if (header && header.parentNode) header.parentNode.insertBefore(bar, header);
-  else document.body.prepend(bar);
+  if (!existingBar) {
+    const header = document.querySelector(".site-header");
+    if (header && header.parentNode) header.parentNode.insertBefore(bar, header);
+    else document.body.prepend(bar);
+  }
 }
 
 async function initPublicHydration() {

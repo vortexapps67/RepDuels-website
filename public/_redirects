@@ -1,5 +1,0 @@
-# Handle trailing slashes
-/*  /:splat  301
-
-# API routes
-/api/*  /api/:splat  200

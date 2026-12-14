@@ -10,24 +10,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="styles.css?v=8" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div class="grain" aria-hidden="true"></div>
-
-    <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
-      <div class="preloader-inner">
-        <img src="assets/mark-light.png" alt="" class="preloader-mark" />
-        <div class="preloader-name">REP<span>DUELS</span></div>
-        <div class="preloader-meta">PUSH-UP DUELS / SEASON 01</div>
-        <div class="preloader-track"><span id="preloaderFill"></span></div>
-        <div class="preloader-foot"><span>OPENING THE ARENA</span><span id="preloaderPct">00</span></div>
-      </div>
-      <div class="preloader-stripe" id="preloaderStripe" aria-hidden="true"></div>
-    </div>
-
-    <div class="ticker" aria-hidden="true">
+    <div class="grain" aria-hidden="true"></div><div class="ticker" aria-hidden="true">
       <div class="ticker-track">
         <span>SEASON 01 <i>✦</i> 48,920 VERIFIED REPS <i>✦</i> NO HALF REPS <i>✦</i> A DUEL EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i>&nbsp;</span>
         <span>SEASON 01 <i>✦</i> 48,920 VERIFIED REPS <i>✦</i> NO HALF REPS <i>✦</i> A DUEL EVERY MINUTE <i>✦</i> FIND A RIVAL <i>✦</i>&nbsp;</span>
@@ -85,7 +72,7 @@
             <article class="price-card">
               <span class="price-tag">FREE</span>
               <p class="price-for">For trying it out.</p>
-              <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="0" data-annual="0">0</strong><small class="period">/ forever</small></div>
+              <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="0" data-annual="0">0</strong><small class="period" data-fixed="true">/ forever</small></div>
               <a class="btn btn-secondary btn-block" href="app.html">Start free <span aria-hidden="true" class="icon">↗</span></a>
               <ul>
                 <li>3 duels per week</li>
@@ -99,7 +86,7 @@
               <div class="featured-badge">MOST PICKED</div>
               <span class="price-tag">PRO</span>
               <p class="price-for">For showing up regularly.</p>
-              <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="19" data-annual="14">19</strong><small class="period">/ week</small></div>
+              <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="19" data-annual="14">19</strong><small class="period" data-monthly="/ week" data-annual="/ wk, billed yearly">/ week</small></div>
               <a class="btn btn-primary btn-block" href="app.html">Get Pro <span aria-hidden="true" class="icon">↗</span></a>
               <ul>
                 <li>Unlimited duels</li>
@@ -113,7 +100,7 @@
             <article class="price-card">
               <span class="price-tag">ELITE</span>
               <p class="price-for">For treating it like a sport.</p>
-              <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="49" data-annual="37">49</strong><small class="period">/ week</small></div>
+              <div class="price"><span class="currency">₹</span><strong class="amount" data-monthly="49" data-annual="37">49</strong><small class="period" data-monthly="/ week" data-annual="/ wk, billed yearly">/ week</small></div>
               <a class="btn btn-secondary btn-block" href="app.html">Get Elite <span aria-hidden="true" class="icon">↗</span></a>
               <ul>
                 <li>Everything in Pro</li>

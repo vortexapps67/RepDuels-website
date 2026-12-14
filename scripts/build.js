@@ -4,7 +4,6 @@ const path = require('path');
 const ROOT = __dirname + '/..';
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const ASSETS_DIR = path.join(ROOT, 'assets');
-const API_DIR = path.join(ROOT, 'api');
 
 function copyDir(src, dest) {
   if (!fs.existsSync(src)) return;
@@ -62,17 +61,10 @@ if (fs.existsSync(ASSETS_DIR)) {
   copyDir(ASSETS_DIR, path.join(PUBLIC_DIR, 'assets'));
 }
 
-// Copy API directory (Vercel functions)
-if (fs.existsSync(API_DIR)) {
-  copyDir(API_DIR, path.join(PUBLIC_DIR, 'api'));
-}
-
 // Create _headers file for additional caching
 const headers = `
 # Static assets - 1 year cache
 /assets/*  Cache-Control: public, max-age=31536000, immutable
-/*.js      Cache-Control: public, max-age=31536000, immutable
-/*.css     Cache-Control: public, max-age=31536000, immutable
 /*.png     Cache-Control: public, max-age=31536000, immutable
 /*.jpg     Cache-Control: public, max-age=31536000, immutable
 /*.svg     Cache-Control: public, max-age=31536000, immutable
@@ -80,23 +72,15 @@ const headers = `
 /*.woff    Cache-Control: public, max-age=31536000, immutable
 /*.woff2   Cache-Control: public, max-age=31536000, immutable
 
-# HTML files - no cache for fresh content
+# Unhashed root JS/CSS and HTML - revalidate on each request
+/*.js      Cache-Control: public, max-age=0, must-revalidate
+/*.css     Cache-Control: public, max-age=0, must-revalidate
 /*.html    Cache-Control: public, max-age=0, must-revalidate
 
 # API routes - no cache
 /api/*     Cache-Control: no-store
 `;
 fs.writeFileSync(path.join(PUBLIC_DIR, '_headers'), headers.trim());
-
-// Create _redirects for SPA-like behavior
-const redirects = `
-# Handle trailing slashes
-/*  /:splat  301
-
-# API routes
-/api/*  /api/:splat  200
-`;
-fs.writeFileSync(path.join(PUBLIC_DIR, '_redirects'), redirects.trim());
 
 console.log('Build complete! Output in ./public');
 console.log('Files copied:', fs.readdirSync(PUBLIC_DIR).join(', '));

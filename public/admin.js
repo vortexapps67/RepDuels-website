@@ -73,32 +73,16 @@
     }
   }
 
-  const adminGoogleBtn = document.getElementById("adminGoogleBtn");
-  if (adminGoogleBtn) {
-    adminGoogleBtn.addEventListener("click", async () => {
-      adminGoogleBtn.disabled = true;
-      try {
-        const { signInWithGoogle } = await import("./firebase-client.js");
-        const user = await signInWithGoogle();
-        if (user && user.email) {
-          showDashboard(user.email);
-        } else {
-          showToast("Google sign-in failed", "error");
-        }
-      } catch (err) {
-        showToast(err.message || "Google sign-in failed", "error");
-      } finally {
-        adminGoogleBtn.disabled = false;
-      }
-    });
-  }
-
   async function doAdminSignOut() {
-    const { signOutAdmin } = await import("./firebase-client.js");
-    await signOutAdmin();
-    adminDashboard.hidden = true;
-    adminLogin.hidden = false;
-    adminLoginForm.reset();
+    try {
+      const { signOutAdmin } = await import("./firebase-client.js");
+      await signOutAdmin();
+      adminDashboard.hidden = true;
+      adminLogin.hidden = false;
+      adminLoginForm.reset();
+    } catch (err) {
+      showToast(err.message || "Sign out failed", "error");
+    }
   }
 
   /* --- View Management --- */
@@ -150,8 +134,8 @@
       tbody.innerHTML = (data.waitlist || []).map(w => `
         <tr>
           <td>${escapeHtml(w.email)}</td>
-          <td><span class="badge ${w.status}">${escapeHtml(w.status)}</span></td>
           <td>${escapeHtml(w.source)}</td>
+          <td><span class="badge ${escapeHtml(w.status)}">${escapeHtml(w.status)}</span></td>
           <td>${w.createdAtIso || new Date(w.createdAt).toLocaleString()}</td>
           <td>
             <button class="action-btn ${w.status === "invited" ? "status" : "edit"}" data-action="${w.status === "invited" ? "clear" : "invite"}" data-id="${w.id}">${w.status === "invited" ? "Clear" : "Invite"}</button>
@@ -163,9 +147,13 @@
         btn.addEventListener("click", async () => {
           const action = btn.dataset.action;
           const id = btn.dataset.id;
-          if (action === "invite") { await updateWaitlistStatus(id, "invited"); showToast("Invited!"); loadWaitlist(); }
-          else if (action === "clear") { await updateWaitlistStatus(id, "pending"); showToast("Cleared"); loadWaitlist(); }
-          else if (action === "delete") { if (confirm("Delete this entry?")) { await deleteWaitlistEntry(id); showToast("Deleted"); loadWaitlist(); } }
+          try {
+            if (action === "invite") { await updateWaitlistStatus(id, "invited"); showToast("Invited!"); loadWaitlist(); }
+            else if (action === "clear") { await updateWaitlistStatus(id, "pending"); showToast("Cleared"); loadWaitlist(); }
+            else if (action === "delete") { if (confirm("Delete this entry?")) { await deleteWaitlistEntry(id); showToast("Deleted"); loadWaitlist(); } }
+          } catch (err) {
+            showToast(err.message || "Waitlist action failed", "error");
+          }
         });
       });
     } catch (err) { showToast("Failed to load waitlist: " + err.message, "error"); }
@@ -195,9 +183,13 @@
       tbody.querySelectorAll(".action-btn.delete").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (confirm("Delete this entry?")) {
-            await deleteLeaderboardEntry(btn.dataset.period, btn.dataset.id);
-            showToast("Deleted");
-            loadLeaderboard();
+            try {
+              await deleteLeaderboardEntry(btn.dataset.period, btn.dataset.id);
+              showToast("Deleted");
+              loadLeaderboard();
+            } catch (err) {
+              showToast(err.message || "Failed to delete entry", "error");
+            }
           }
         });
       });
@@ -226,8 +218,8 @@
               <div class="form-row"><div class="form-group"><label class="form-label">Currency</label><input class="form-input" name="currency" value="${escapeHtml(tier.currency || "₹")}" /></div><div class="form-group"><label class="form-label">Amount</label><input class="form-input" name="amount" value="${escapeHtml(tier.amount || "")}" /></div></div>
               <div class="form-row"><div class="form-group"><label class="form-label">Period</label><input class="form-input" name="period" value="${escapeHtml(tier.period || "")}" /></div><div class="form-group"><label class="form-label">Sub Price</label><input class="form-input" name="subPrice" value="${escapeHtml(tier.subPrice || "")}" /></div></div>
               <div class="form-group"><label class="form-label">CTA Label</label><input class="form-input" name="ctaLabel" value="${escapeHtml(tier.ctaLabel || "")}" /></div>
-              <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="featured" ${tier.featured ? "checked" : ""} /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></span><span class="checkbox-label">Featured</span></label></div>
-              <div class="form-group"><label class="form-label">Features (one per line)</label><textarea class="form-input" name="features" rows="5">${(tier.features || []).join("\n")}</textarea></div>
+              <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="featured" ${tier.featured ? "checked" : ""} /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="checkbox-label">Featured</span></label></div>
+              <div class="form-group"><label class="form-label">Features (one per line)</label><textarea class="form-input" name="features" rows="5">${escapeHtml(Array.isArray(tier.features) ? tier.features.join("\n") : (typeof tier.features === "string" ? tier.features : ""))}</textarea></div>
               <div class="pricing-tier-actions">
                 <button class="btn btn-primary btn-sm" data-action="save" data-tier="${key}">Save</button>
               </div>
@@ -240,19 +232,20 @@
         btn.addEventListener("click", async () => {
           const card = btn.closest(".pricing-tier-card");
           const tierId = card.dataset.tier;
-          const formData = new FormData();
+          const obj = {};
           card.querySelectorAll("[name]").forEach(el => {
-            if (el.type === "checkbox") formData.append(el.name, el.checked);
-            else formData.append(el.name, el.value);
+            if (el.type === "checkbox") {
+              obj[el.name] = Boolean(el.checked);
+            } else if (el.name === "features") {
+              obj.features = el.value.split("\n").map(f => f.trim()).filter(Boolean);
+            } else {
+              obj[el.name] = el.value;
+            }
           });
-          const features = formData.get("features")?.split("\n").map(f => f.trim()).filter(Boolean) || [];
-          formData.delete("features");
-          formData.append("features", features);
-          const obj = Object.fromEntries(formData);
           try {
             await savePricingTier(tierId, obj);
             showToast(`${tierId} saved!`);
-          } catch (err) { showToast(err.message, "error"); }
+          } catch (err) { showToast(err.message || "Failed to save pricing tier", "error"); }
         });
       });
     } catch (err) { showToast("Failed to load pricing: " + err.message, "error"); }
@@ -282,11 +275,19 @@
         </tr>
       `).join("");
       tbody.querySelectorAll(".action-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           if (btn.dataset.action === "delete") {
-            if (confirm("Delete this duel?")) { deleteDuel(btn.dataset.id).then(() => { showToast("Deleted"); loadDuels(); }); }
+            if (confirm("Delete this duel?")) {
+              try {
+                await deleteDuel(btn.dataset.id);
+                showToast("Deleted");
+                loadDuels();
+              } catch (err) {
+                showToast(err.message || "Failed to delete duel", "error");
+              }
+            }
           } else {
-            openDuelModal(btn.dataset.id);
+            openDuelModal(btn.dataset.id).catch(err => showToast(err.message || "Failed to load duel", "error"));
           }
         });
       });
@@ -318,12 +319,24 @@
       tbody.querySelectorAll(".action-btn").forEach(el => {
         if (el.tagName === "SELECT") {
           el.addEventListener("change", async () => {
-            await updateFlagStatus(el.dataset.id, el.value);
-            showToast("Status updated");
+            try {
+              await updateFlagStatus(el.dataset.id, el.value);
+              showToast("Status updated");
+            } catch (err) {
+              showToast(err.message || "Failed to update flag status", "error");
+            }
           });
         } else {
           el.addEventListener("click", async () => {
-            if (confirm("Delete this flag?")) { await deleteFlag(el.dataset.id); showToast("Deleted"); loadFlags(); }
+            if (confirm("Delete this flag?")) {
+              try {
+                await deleteFlag(el.dataset.id);
+                showToast("Deleted");
+                loadFlags();
+              } catch (err) {
+                showToast(err.message || "Failed to delete flag", "error");
+              }
+            }
           });
         }
       });
@@ -423,10 +436,41 @@
   adminModalBackdrop?.addEventListener("click", closeModal);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !adminModal.hidden) closeModal(); });
 
-  $("#btnSeedData")?.addEventListener("click", async () => { if (confirm("Seed default data? This will overwrite existing data.")) { const { seedDefaultData } = await import("./firebase-client.js"); await seedDefaultData(); showToast("Seeded!"); loadOverview(); } });
+  $("#btnSeedData")?.addEventListener("click", async () => {
+    if (!confirm("Seed default data? This will overwrite existing data.")) return;
+    try {
+      const { seedDefaultData } = await import("./firebase-client.js");
+      await seedDefaultData();
+      showToast("Seeded!");
+      loadOverview();
+    } catch (err) {
+      showToast(err.message || "Failed to seed data", "error");
+    }
+  });
   $("#btnRefreshOverview")?.addEventListener("click", loadOverview);
-  $("#btnWaitlistQuickAdd")?.addEventListener("click", async () => { const email = $("#waitlistQuickAddEmail").value.trim(); if (!email) return; const { waitlistQuickAdd } = await import("./firebase-client.js"); await waitlistQuickAdd(email); showToast("Added"); $("#waitlistQuickAddEmail").value = ""; loadWaitlist(); });
-  $("#btnWaitlistBulkInvite")?.addEventListener("click", async () => { const { waitlistBulkInvite } = await import("./firebase-client.js"); const res = await waitlistBulkInvite(); showToast(`Invited ${res.updated} users`); loadWaitlist(); });
+  $("#btnWaitlistQuickAdd")?.addEventListener("click", async () => {
+    const email = $("#waitlistQuickAddEmail").value.trim();
+    if (!email) return;
+    try {
+      const { waitlistQuickAdd } = await import("./firebase-client.js");
+      await waitlistQuickAdd(email);
+      showToast("Added");
+      $("#waitlistQuickAddEmail").value = "";
+      loadWaitlist();
+    } catch (err) {
+      showToast(err.message || "Failed to add waitlist entry", "error");
+    }
+  });
+  $("#btnWaitlistBulkInvite")?.addEventListener("click", async () => {
+    try {
+      const { waitlistBulkInvite } = await import("./firebase-client.js");
+      const res = await waitlistBulkInvite();
+      showToast(`Invited ${res.updated} users`);
+      loadWaitlist();
+    } catch (err) {
+      showToast(err.message || "Failed to bulk invite", "error");
+    }
+  });
   $("#btnRefreshWaitlist")?.addEventListener("click", loadWaitlist);
   $("#leaderboardPeriod")?.addEventListener("change", loadLeaderboard);
   $("#btnLeaderboardAdd")?.addEventListener("click", () => openModal("Add Leaderboard Entry", `
@@ -443,9 +487,43 @@
     <div class="form-group"><label class="checkbox-wrapper"><input type="checkbox" name="verified" /><span class="checkbox-box"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span><span class="checkbox-label">Verified</span></label></div>
   `, async (data) => { const { saveDuel } = await import("./firebase-client.js"); await saveDuel("", { playerA: data.playerA, playerB: data.playerB, city: data.city.toUpperCase(), targetReps: Number(data.targetReps), durationSec: Number(data.durationSec), status: data.status, verified: data.verified === "on" }); }));
   $("#btnRefreshDuels")?.addEventListener("click", loadDuels);
-  $("#btnAnnDisable")?.addEventListener("click", async () => { const { saveAnnouncement } = await import("./firebase-client.js"); await saveAnnouncement({ enabled: false }); showToast("Disabled"); loadAnnouncement(); });
-  $("#announcementForm")?.addEventListener("submit", async e => { e.preventDefault(); const { saveAnnouncement } = await import("./firebase-client.js"); const formData = new FormData(e.target); const obj = Object.fromEntries(formData); obj.enabled = obj.enabled === "on"; await saveAnnouncement(obj); showToast("Saved"); });
-  $("#controlsForm")?.addEventListener("submit", async e => { e.preventDefault(); const { saveControls } = await import("./firebase-client.js"); const formData = new FormData(e.target); const obj = Object.fromEntries(formData); Object.keys(obj).forEach(k => { obj[k] = obj[k] === "on"; }); await saveControls(obj); showToast("Saved"); });
+  $("#btnAnnDisable")?.addEventListener("click", async () => {
+    try {
+      const { saveAnnouncement } = await import("./firebase-client.js");
+      await saveAnnouncement({ enabled: false });
+      showToast("Disabled");
+      loadAnnouncement();
+    } catch (err) {
+      showToast(err.message || "Failed to disable announcement", "error");
+    }
+  });
+  $("#announcementForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      const { saveAnnouncement } = await import("./firebase-client.js");
+      const formData = new FormData(e.target);
+      const obj = Object.fromEntries(formData);
+      obj.enabled = obj.enabled === "on";
+      await saveAnnouncement(obj);
+      showToast("Saved");
+    } catch (err) {
+      showToast(err.message || "Failed to save announcement", "error");
+    }
+  });
+  $("#controlsForm")?.addEventListener("submit", async e => {
+    e.preventDefault();
+    try {
+      const { saveControls } = await import("./firebase-client.js");
+      const obj = {};
+      e.target.querySelectorAll("input[type='checkbox'][name]").forEach(el => {
+        obj[el.name] = Boolean(el.checked);
+      });
+      await saveControls(obj);
+      showToast("Saved");
+    } catch (err) {
+      showToast(err.message || "Failed to save controls", "error");
+    }
+  });
 
   /* --- Init --- */
   if (document.readyState === "loading") {

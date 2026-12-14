@@ -10,13 +10,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="styles.css?v=8" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="grain" aria-hidden="true"></div>
 
-    <!-- Preloader -->
+    <!-- Preloader (only on initial website open) -->
+    <script>try{if(sessionStorage.getItem("repduels_loaded")==="1")document.documentElement.classList.add("skip-preloader");}catch(_){}</script>
     <div class="preloader" id="preloader" role="status" aria-label="Loading RepDuels">
       <div class="preloader-inner">
         <img src="assets/mark-light.png" alt="" class="preloader-mark" />
